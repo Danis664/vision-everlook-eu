@@ -3676,7 +3676,7 @@ const dungeonNavigator = (() => {
   }
   function resetWorldDetails(){
     worldDetail=null;
-    zoneShortcut.hidden=true;
+    if(zoneShortcut)zoneShortcut.hidden=true;
   }
   function showIslandTerrain(map){
     const current=tiles.querySelector('.dn-nativeTerrain');
