@@ -1,0 +1,172 @@
+{
+  "schemaVersion": 1,
+  "scope": "Read-only public Wowhead character-level integration research; sanitized fixtures without gear or quest payloads",
+  "researchedOn": "2026-11-28",
+  "endpoint": {
+    "url": "https://www.wowhead.com/forever/saved-characters/lookup",
+    "method": "POST",
+    "requestHeaders": {
+      "Content-Type": "application/json"
+    },
+    "requestBodySchema": {
+      "region": "eu | us",
+      "firstName": "trimmed first name",
+      "surname": "trimmed surname"
+    },
+    "observedAuthentication": "Two read-only lookups worked without cookies, account login, or API token.",
+    "discovery": "Observed in Wowhead's currently loaded JavaScript, not guessed. The route is a website implementation interface, not a documented stable third-party API.",
+    "implementationSource": "https://wow.zamimg.com/js/react/9697.55e0f528.js",
+    "implementationModule": 708,
+    "pathGenerationSource": "https://wow.zamimg.com/js/global-core.js?38286689",
+    "flavorSelectorSource": "https://wow.zamimg.com/js/tooltips.js?c5a882f9",
+    "flavorSelector": "WH.dataEnv.CLASSICPLUS -> forever",
+    "pathExceptionsSource": "https://nether.wowhead.com/forever/data/global?dv=88&db=1795560267&versionsSig=31b25971152c0dc1d4641ba04b43a937",
+    "pathExceptionObservation": "The observed rootEnvPathCommands list contains /latest-dev-updates, /partner, /premium and /redeem; /saved-characters/lookup retains the Forever prefix.",
+    "websiteFetchOptions": {
+      "method": "POST",
+      "credentials": "same-origin",
+      "headers": {
+        "Content-Type": "application/json"
+      }
+    },
+    "responseStatusValues": [
+      "found",
+      "invalid",
+      "notFound",
+      "throttled",
+      "unavailable"
+    ],
+    "responseFields": {
+      "status": "Top-level lookup result; HTTP 200 alone does not mean found.",
+      "character.level": "Current character level; do not confuse with item level or required item level.",
+      "character.name": "First name",
+      "character.realm": "Region identifier such as @eu",
+      "character.fullName": "Additional full-name field exists in found responses; not captured for the first sanitized fixture.",
+      "character.dataEnv": "16 for Forever in the observed response",
+      "character.timestamp": "Unix seconds; source timestamp, not request completion timestamp",
+      "character.armory.region": "Region such as eu",
+      "character.armory.surname": "Surname",
+      "character.armory.id": "Blizzard Armory character ID",
+      "character.armory.lastModified": "Unix seconds; upstream Armory source timestamp"
+    }
+  },
+  "cors": {
+    "requestOrigin": "https://vision-eu.de",
+    "postHttpStatus": 200,
+    "postAccessControlAllowOrigin": null,
+    "preflight": {
+      "method": "OPTIONS",
+      "requestMethod": "POST",
+      "requestHeaders": "content-type",
+      "httpStatus": 404,
+      "accessControlAllowOrigin": null
+    },
+    "conclusion": "Use a server-side adapter. The observed endpoint does not permit a direct browser JSON POST from vision-eu.de.",
+    "cacheControl": "no-store"
+  },
+  "sources": [
+    {
+      "url": "https://www.wowhead.com/latest-dev-updates/ArtemisGrimm",
+      "entryDate": "2026-11-19",
+      "finding": "Wowhead states that Forever characters level 10 and above can be imported by first name, surname and region. It imports Blizzard Armory data from the character's last logout."
+    },
+    {
+      "url": "https://www.wowhead.com/forever/character-planner",
+      "finding": "Live official Wowhead page serving the observed import code."
+    },
+    {
+      "url": "https://www.wowhead.com/forever/de/tooltips",
+      "finding": "Tooltip lvl is a supplied item-scaling parameter, not a service for discovering a character's current level."
+    },
+    {
+      "url": "https://wow.zamimg.com/images/wow/icons/small/achievement_level_60.jpg",
+      "finding": "Root verified HTTP 200, image/jpeg, 622 bytes, Access-Control-Allow-Origin *. Suitable as a decorative WoW level icon beside a text label; its filename does not determine a character's level."
+    }
+  ],
+  "fixtures": [
+    {
+      "request": {
+        "region": "eu",
+        "firstName": "Zuku",
+        "surname": "Vision"
+      },
+      "observedOn": "2026-11-28",
+      "observedAt": null,
+      "observationPrecision": "The first lookup's exact wall-clock time was not retained; source timestamps below are exact.",
+      "httpStatus": 200,
+      "status": "found",
+      "character": {
+        "firstName": "Zuku",
+        "surname": "Vision",
+        "region": "eu",
+        "realm": "@eu",
+        "armoryId": 1676690,
+        "level": 60,
+        "timestamp": 1795821682,
+        "armoryLastModified": 1795821682,
+        "sourceTimestampIso": "2026-11-27T23:21:22.000Z"
+      }
+    },
+    {
+      "request": {
+        "region": "eu",
+        "firstName": "Xano",
+        "surname": "Veyr"
+      },
+      "observedAt": "2026-11-28T08:19:57.902027+00:00",
+      "httpStatus": 200,
+      "responseDate": "Sat, 28 Nov 2026 08:19:57 GMT",
+      "status": "notFound",
+      "character": null,
+      "blizzardComparisonReference": {
+        "firstName": "Xano",
+        "surname": "Veyr",
+        "region": "eu",
+        "level": 38,
+        "guildPage": "https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/guild/vision",
+        "observedEndpoint": "https://worldofwarcraft.blizzard.com/de-de/graphql",
+        "httpDate": "Sat, 28 Nov 2026 08:16:42 GMT",
+        "isOutdated": false,
+        "perCharacterSourceTimestamp": null,
+        "evidenceProvider": "Parallel read-only Armory research agent; guild query returned 87 members.",
+        "result": "Wowhead notFound. This is an unavailable comparison, not level 0 and not a confirmed level mismatch."
+      }
+    }
+  ],
+  "implementationRecommendations": [
+    "Keep Blizzard as the displayed level source and preserve the last successfully fetched value on temporary failures.",
+    "Only query explicitly matched full character identities (region, first name and surname); do not guess surnames or pick an ambiguous single-name match.",
+    "Compare character IDs where both sources provide them, then level values; store request and source timestamps separately.",
+    "Wowhead is an Armory-derived view, not an independent in-game observation.",
+    "For found results, validate identity and an integer level before comparing. For non-found statuses, keep level null and do not mark the sources as equal.",
+    "When values differ, consider source timestamps. An older Wowhead view should not overwrite a newer Blizzard level.",
+    "Use a bounded server-side queue and cache; refresh new or changed characters preferentially. Respect HTTP 429, Retry-After and JSON status throttled, with backoff.",
+    "Treat notFound, invalid and unavailable as distinct diagnostic states. A 200/notFound response must remain an unverified comparison.",
+    "Use the icon as decorative UI with a visible Lvl label. Loading the full tooltip script is unnecessary for the column header."
+  ],
+  "productionSmoke": {
+    "httpStatus": 200,
+    "status": "found",
+    "character": {
+      "name": "Zuku",
+      "realm": "@eu",
+      "dataEnv": 16,
+      "level": 60,
+      "timestamp": 1795821682
+    },
+    "armory": {
+      "region": "eu",
+      "surname": "Vision",
+      "id": 1676690,
+      "lastModified": 1795821682
+    },
+    "checkedAt": 1795854766.7924688,
+    "checkedAtIso": "2026-11-28T08:32:46.792469+00:00",
+    "requestHeaders": {
+      "User-Agent": "VisionGuildRoster/1.0 (+https://vision-eu.de)",
+      "Origin": "https://vision-eu.de",
+      "Content-Type": "application/json"
+    },
+    "note": "One request with the integration identity and its actual site origin returned HTTP 200/found/60. A prior Python-default request returned HTTP 403. The responsible header or upstream decision was not isolated; 403 remains an unavailable comparison with backoff."
+  }
+}

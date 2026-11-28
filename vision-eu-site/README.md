@@ -1,71 +1,111 @@
-# Vision: Roster, Armory und Guides – 11. November 2026
+# Vision: automatische Charakterlevel
 
-## Status
+**Stand: 28. November 2026. Fertig vorbereitet und getestet, noch nicht auf vision-eu.de veröffentlicht.**
 
-Am 11.11.2026 auf `vision-eu.de` eingespielt und anschließend live geprüft. Nach der gezielten Schreibfreigabe wurde die Website-Datei mit Sicherung und Prüfung des unveränderten Ausgangsstands aktualisiert. Der separat beauftragte Reset für das Admin-Konto Vision ist ausgeführt; die Anmeldung wurde erfolgreich geprüft, bestehende Sitzungen wurden über die Anwendung ungültig gemacht und die Prüfsitzung wurde abgemeldet. Dieses Repository enthält keine Kennwörter oder Kennworthashes.
+Dieser Branch ergänzt die bereits veröffentlichte Website aus `roster-guides-2026-11-11` um eine kleine Levelspalte. Die automatische Erfassung benötigt eine Änderung an der vorhandenen Python-API. SentinelX hat deren Schreibtest mit `path_not_allowed` abgewiesen; die produktiven Dateien wurden deshalb für diese Erweiterung noch nicht geändert.
 
-## Roster
+## Ansicht
 
-- Die sichtbaren Spalten ST und A/G entfallen in Anzeige, Pause/Reserve, Inline-Bearbeitung und Formularen.
-- Die Namensspalte erhält mehr Breite. Lange Namen können umbrechen; Namen mit Leerzeichen sind möglich.
-- Die Neuanlage zeigt den Platzhalter „z. B. Zuku Vision“. Bestehende Charakternamen werden nicht umbenannt.
-- Vorhandene ST-/AG-Werte werden beim Bearbeiten weiter erhalten; die gespeicherten Mitgliederdaten werden durch dieses Frontend-Update nicht migriert oder gelöscht.
+Direkt hinter dem Charakternamen steht eine 54 px breite Spalte **Lvl** mit dem WoW-Levelsymbol. Auf kleinen Bildschirmen erscheint das Level unter dem Rang. Der Charaktername behält seine bisherige Gewichtung. Die Spalte ist auch im Bearbeitungsmodus schreibgeschützt und wird nicht im Roster gespeichert.
 
-## Armory-Verlinkung
+Die Screenshots zeigen die getestete lokale Vorschau mit einem echten, zuvor abgerufenen Quellensnapshot. Sie zeigen keine bereits veröffentlichte Änderung.
 
-- Charakternamen öffnen die Blizzard-Forever-Armory in einem neuen Tab, sowohl am Desktop als auch mobil und in Pause/Reserve. Die bisherigen Roster-Details bleiben über eine eigene ⓘ-Schaltfläche erreichbar.
-- Oberhalb des Rosters steht der Link „Gilden-Armory“. Auch die Detailansicht enthält einen Armory-Link.
-- Vollständige Namen erzeugen ihren Link dynamisch: Unicode-NFC, Kleinschreibung, Leerzeichen zu Bindestrichen, URI-Kodierung. Umlaute und Sonderbuchstaben bleiben erhalten. Abschließende Klammernotizen gehören nur zur Roster-Anzeige.
-- 37 ältere Einwortnamen sind anhand eindeutiger, exakt geschriebener Vornamen im Blizzard-Gildenverzeichnis zugeordnet. Diese Zuordnung ist eine Momentaufnahme vom 11.11.2026; ein vollständig eingetragener Name hat immer Vorrang.
-- Im geprüften Bestand ergeben sich 48 direkte Charakterlinks und 66 Links zur Gildenübersicht. Alle 48 direkten Ziele sind im beobachteten Blizzard-Verzeichnis mit 83 Mitgliedern enthalten. Mehrdeutige Einträge wie „Layelle“ und nicht zuordenbare Einwortnamen führen zur Gildenübersicht, bis der vollständige Name eingetragen wird.
-- Bestehende Namen werden nicht automatisch umbenannt; gespeichert wurden ausschließlich Änderungen an der Frontend-Datei. Der Roster-Hash vor und nach der Veröffentlichung ist unverändert.
+![Desktop-Vorschau](review/levels-desktop.jpg)
 
-## Guides Forever
+![Mobile Vorschau](review/levels-mobile.jpg)
 
-- Alle 28 vorhandenen Spezialisierungsguides mit wowtbc.gg abgeglichen; kurze deutsche Zusammenfassungen je Spezialisierung in den vorhandenen aufklappbaren Karten.
-- Veraltete Level-30-Beta-Verweise durch Hinweise auf aktuelle Leveling-Builds 1–60 ersetzt.
-- Dungeon-Level nach der aktuellen Loot-Übersicht: Ruins of Lordaeron 16–23, Excavation Site: Wetlands 26–32, City of Dalaran 28–34.
-- Troll–Hexenmeister ergänzt; verbliebene Abweichungen zwischen Skyborne-/Magier-Quellen benannt.
-- Abgleichdatum 11.11.2026. Das von der Newsübersicht ausgewiesene eigene Aktualisierungsdatum bleibt 15.09.2026.
-- SOURCES.json enthält die verwendeten URLs. Es wurden eigene Kurzfassungen erstellt, keine vollständigen Fremd-Guides kopiert.
+## Daten und Aktualisierung
 
-## Dateien und Integration
+- Die API ruft die öffentliche EU-Gilden-Armory von Vision ab. Ein Abruf enthält alle Gildenmitglieder; der Cache wird bei Nutzung des Rosters etwa alle 15 Minuten erneuert.
+- Jeder eindeutig zugeordnete vollständige Name wird zusätzlich über die öffentliche Forever-Charaktersuche von Wowhead verglichen. Anfragen laufen nacheinander mit Pause, begrenztem Umfang und Wiederholungsabstand bei Fehlern oder Begrenzungen.
+- Das angezeigte Level stammt aus Blizzard. Ein abweichender Wowhead-Wert überschreibt es nicht. Ein fehlender Wowhead-Treffer wird als nicht verfügbar angezeigt und niemals als Level 0 behandelt.
+- Wowhead importiert ebenfalls Blizzard-Armory-Daten. Der Vergleich prüft die beiden dort sichtbaren Datenstände; er ist keine zweite unabhängige Messung im Spiel. Änderungen erscheinen erst, wenn die Quellen sie veröffentlicht haben, typischerweise nach dem Ausloggen.
+- Im sichtbaren Browser wird der API-Stand jede Minute aktualisiert. Solange der erste Abruf noch läuft, wird nach fünf Sekunden erneut geprüft. Versteckte Tabs pausieren. Bei Fehlern verlängert sich der Abstand.
+- Die Levelanzeige wird direkt aktualisiert. Das Roster wird dabei nicht neu aufgebaut; Fokus und Eingaben bleiben bestehen.
+- Letzte bestätigte Werte können bei Quellenausfällen als veraltet angezeigt werden. Nach 24 Stunden ohne Bestätigung verschwinden die Zahlen. Als veraltet markierte Blizzard-Daten verlängern die Bestätigung nicht.
 
-`index.html` ist die vollständige geänderte Frontend-Datei. `update.patch` zeigt ausschließlich die Änderungen gegenüber der gelesenen Live-Datei. Vor dem Einspielen den aktuellen Serverstand erneut vergleichen und sichern.
+### Eindeutige Zuordnung
 
-Zieldatei: `/srv/ashen-realms/assets/vision-eu-site/index.html`
+Am 28. November enthielt die Gilden-Armory 87 Mitglieder. Von den 109 vorhandenen Roster-Einträgen waren **48 durch Vor- und Nachnamen exakt zuordenbar**. Bei den übrigen **61 Einträgen** wird zunächst `—` angezeigt.
 
-SHA-256 des geprüften Ausgangsstands: `2016688b2fc80fe597825e5008b1cf2be1d50d5269b433df83b6d1ba5d82dc44`
+Die Zuordnung normalisiert Unicode, Groß-/Kleinschreibung und Leerzeichen. Nachgestellte Klammernotizen werden für die Suche entfernt. Es gibt keine automatische Ergänzung fehlender Nachnamen und keine unscharfe Namenssuche. Ein vollständiger Name außerhalb der aktuell abgefragten Gilde erhält ebenfalls keinen geratenen Wert. Der Tooltip erklärt fehlende Namen, fehlende Gildentreffer, veraltete Werte und den Wowhead-Vergleich getrennt.
 
-Die bestehenden `/api/*`-Endpunkte, Backenddateien, lokalen Bilddateien und Roster-Daten bleiben auf dem Server. Dieser Branch ist kein vollständiges neues Vercel-Projekt. Automatische Vercel-Deployments sind nur für diesen Arbeitsbranch deaktiviert.
+## Dateien
 
-Die zuvor fehlenden Schreibfreigaben wurden vom Eigentümer gezielt für die Website-Zieldatei und die Benutzerdatei erteilt und vor dem Einspielen geprüft. Sicherungen beider Dateien wurden erstellt; Dateieigentümer und Zugriffsrechte sind erhalten geblieben.
+| Datei | Zweck |
+| --- | --- |
+| `vision-eu-site/index.html` | Vollständige vorbereitete Website |
+| `vision-eu-site/update.patch` | Website-Differenz zum veröffentlichten Stand vom 11. November |
+| `vision-api/server.py` | Bestehende API mit zusätzlichem `GET /api/levels` |
+| `vision-api/levels.patch` | Backend-Differenz zum gelesenen produktiven Stand |
+| `vision-api/test_levels.py` | 25 gezielte Offline-Tests |
+| `vision-api/blizzard_guild_levels.fixture.json` | Reduzierte öffentliche Armory-Testdaten |
+| `vision-api/roster-names.json` | Reduzierte Namen/IDs für den Zuordnungstest, keine Realnamen |
+| `vision-eu-site/SOURCES.json` | Quellen und Prüfergebnisse dieser und der bisherigen Änderungen |
+| `vision-eu-site/review/wowhead-research.json` | Beobachtetes Wowhead-Protokoll und erfolgreiche Quellenproben |
 
-SHA-256 der veröffentlichten Frontend-Datei: `0c7fd2ef8fe35760b4da9f269dfdae63bc6e9b0e85de1a546a721c82be324ba3`. Der per HTTPS ausgelieferte Inhalt stimmt bytegenau damit überein.
+Die Quellendaten aus den Tests sind keine produktive Leveldatenbank. Der laufende Dienst liest den aktuellen Roster und hält Level ausschließlich im Arbeitsspeicher. Benutzer-, Passwort- und Rosterdateien werden durch die Levelerfassung nicht geschrieben. Bestehende Anmeldung und Rosterbearbeitung bleiben erhalten.
 
-## Validierung
+## Verifikation
 
-### Ergänzende Armory-Prüfung
+```sh
+python3 -m unittest discover -s vision-api -p test_levels.py -v
+python3 -m py_compile vision-api/server.py
+```
 
-- Alle 83 beobachteten vollständigen Blizzard-Namen ergeben exakt die vom Gildenverzeichnis gelieferten URLs. Alle 37 übernommenen Vornamen sind innerhalb dieses Verzeichnisses eindeutig.
-- Isolierte Browservorschau bei 1440/1638 px und 390 px: richtige Links, erhaltene Namensumbrüche, keine horizontale Seitenüberbreite und keine verschachtelten Links/Schaltflächen.
-- Desktop- und mobile ⓘ-Schaltfläche öffnen die bestehende Detailansicht. Die Links für Zuku und die Gildenübersicht öffnen echte neue Tabs mit den erwarteten Blizzard-Seitentiteln.
-- 114 Einträge nach Öffnen von Pause/Reserve; 48 direkte Links und 66 Gildenlinks in beiden Darstellungen. Keine beobachteten JavaScript-Fehler während dieser Prüfung.
-- Frische öffentliche Live-Browserprüfung bei 1440 und 390 px bestätigt die 114 Einträge, 48 direkten Links und 66 Gildenlinks. Zuku, Styæ und Varkuun korrekt verlinkt; Details und Admin-Anmeldefenster öffnen. Keine Seitenüberbreite, keine beobachteten JavaScript-Fehler und keine schreibenden HTTP-Anfragen.
-- Atomare Veröffentlichung mit Prüfung des Ausgangsinhalts und automatischem Backup. Live-HTTP-Antwort 200; ausgelieferte Datei stimmt mit dem angegebenen SHA-256 überein. Keine Änderung an Roster- oder Benutzerdateien für diese Ergänzung.
+Alle 25 Tests bestanden. Geprüft wurden insbesondere Cachelaufzeit, parallele Leser, fehlgeschlagene Quellen, Wiederholungsabstände und HTTP 429, eindeutige Namen und Unicode, nachträgliche Namensänderungen, veraltete Werte, Ablauf nach 24 Stunden sowie fehlende und abweichende Wowhead-Treffer.
 
-### Roster und Guides
+Die Browserprüfung deckte Desktop (1440/1638 px), Tablet (1024 px), Mobilansicht (390 px), alle 109 Einträge einschließlich Reserve und den Bearbeitungsmodus ab. Es gab keinen horizontalen Seitenüberlauf und keine JavaScript-Fehler. Ein simulierter Levelwechsel bei aktiver Bearbeitung behielt Eingabefokus und Cursorposition. Die echten Quellen lieferten unter anderem Zuku Vision mit Level 60 bei Blizzard und Wowhead; für Xano Veyr lieferte Blizzard Level 38, Wowhead keinen Treffer.
 
-- Vollständiges Inline-JavaScript syntaktisch geprüft.
-- Browserprüfung der kombinierten Frontend-Datei bei 1638 px und 390 px; keine horizontale Seitenüberbreite.
-- Anzeige und Pause/Reserve: 11 Spalten; Bearbeitung und Neuanlage: 12 sichtbare Spalten inklusive Bereich/Aktion.
-- Namensfeld in der Desktopvorschau 222,6 px breit; „Zuku Vision“ im Bearbeitungsformular geprüft.
-- 61 aktive und 50 pausierte Mitglieder in der Vorschau geladen.
-- Guides: 9 Klassenkarten, 28 Spezialisierungslinks, korrigierte Dungeon-Werte. Klassenfilter und Suche nach „Heating Up“ funktionieren.
-- Die Vorschau lief ausschließlich in einem isolierten Browser; schreibende HTTP-Anfragen waren gesperrt. Es gab keine Änderungen an Live-Mitgliederdaten.
-- Nach dem Einspielen live bestätigt: 64 aktive und 50 pausierte Mitglieder, insgesamt 114. Website und Roster-API antworten mit HTTP 200.
-- Zusätzliche Live-Browserprüfung bei 1440, 1024 und 390 px: korrekte Spalten, Namensumbruch, keine horizontale Seitenüberbreite und keine beobachteten JavaScript-Fehler.
-- Roster-Daten, Backenddatei und die übrigen fünf Benutzerkonten sind anhand von Hashvergleichen unverändert. Die Benutzerdatei behält Modus 0600.
-- Admin-Anmeldung mit dem beauftragten Kennwort erfolgreich; Sitzungswiderruf und anschließende erneute Anmeldung sowie Abmeldung geprüft.
+## Fehlende Serverfreigabe
 
-![Roster-Vorschau mit entfernten ST-/A/G-Spalten](review/roster-preview.jpg)
+Der einzige fehlende Dateischreibzugriff ist:
+
+```yaml
+# Zusätzlich in die bestehende Liste file_ops.paths aufnehmen:
+- path: /srv/ashen-realms/vision-eu/app/server.py
+  access: rw
+```
+
+Danach muss die geänderte SentinelX-Konfiguration geladen werden:
+
+```sh
+sudo systemctl restart sentinelx-cloud-core
+```
+
+Die Website-Datei besitzt bereits Schreibfreigabe. Die vorbereitete Erweiterung wird erst zusammen mit der funktionsfähigen API veröffentlicht. Ein bloßer HTML-Austausch aktiviert den Levelabruf nicht.
+
+### Veröffentlichung nach der Freigabe
+
+1. Produktiven Stand erneut lesen, unveränderte Ausgangsdateien prüfen und gegebenenfalls zwischenzeitliche Änderungen übernehmen. Backups der beiden geänderten Dateien anlegen.
+2. `vision-api/server.py` über den freigegebenen SentinelX-Dateizugriff nach `/srv/ashen-realms/vision-eu/app/server.py` übertragen und Python-Syntax prüfen.
+3. Nur den Dienst `vision-api` neu erzeugen, damit der atomar ersetzte Dateibindmount auf die neue Datei zeigt:
+
+   ```sh
+   sudo docker compose -f /srv/ashen-realms/vision-eu/docker-compose.yml up -d --no-deps --force-recreate vision-api
+   ```
+
+4. `GET /api/levels` sowie die vorhandenen API-Lesezugriffe prüfen und den ersten Quellenabruf abwarten. Das Neuerzeugen des Dienstes beendet bestehende, im Arbeitsspeicher gehaltene Anmeldesitzungen; Benutzer können sich anschließend wieder anmelden.
+5. `vision-eu-site/index.html` nach `/srv/ashen-realms/assets/vision-eu-site/index.html` übertragen. Die vorhandene Caddy-Route für `/api/*` bleibt passend.
+6. Die veröffentlichte Website, Leveldaten und mobilen Ansichten prüfen. Bei Problemen die gesicherten Dateien wiederherstellen und nur den API-Dienst erneut erzeugen.
+
+Ausgangs-SHA-256 für den Vergleich:
+
+```text
+index.html  3d2617d80146d9a8cdda8f3ad6cf9c8bc1c93e3a0500ba4c5d9dfe4cbb84c4df
+server.py   2ff5ecd00d736784702f3574a839ac5b328d3d173cd66723a3650dc750aec538
+```
+
+`vercel.json` deaktiviert automatische Vercel-Deployments für diesen Vorbereitungsbranch und dessen bisherigen Basisbranch. Der bestehende Produktivserver wird durch diesen Commit nicht verändert.
+
+## Quellen und Grenzen
+
+- [Blizzard: Vision-Gilden-Armory](https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/guild/vision)
+- [Blizzard: Zuku Vision](https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/character/zuku-vision)
+- [Wowhead: Entwicklerhinweise, Eintrag vom 19. November 2026](https://www.wowhead.com/latest-dev-updates/ArtemisGrimm)
+- [Wowhead: beobachteter Clientcode der Forever-Suche](https://wow.zamimg.com/js/react/9697.55e0f528.js)
+- [Wowhead: verwendetes Levelsymbol](https://wow.zamimg.com/images/wow/icons/small/achievement_level_60.jpg)
+
+Es werden öffentliche Website-Endpunkte ohne Kontozugang verwendet. Ihre Schnittstellen sind nicht als dauerhaft stabile API zugesichert. Änderungen an Schema oder Blizzard-Abfragekennung werden als Quellenausfall behandelt. Wowhead wird mit dem ehrlichen Integrationsnamen `VisionGuildRoster/1.0 (+https://vision-eu.de)` und der Herkunft `https://vision-eu.de` angefragt; diese Kombination wurde erfolgreich vom Zielserver geprüft. Verfügbarkeit kann sich trotzdem ändern.
+
+Quellenabrufe sind größenbegrenzt und haben ein Socket-Timeout. Der Batch hat außerdem ein Zeitbudget; ein sehr langsam streamender einzelner Abruf kann dieses Budget überschreiten. Netzwerkzugriffe halten keine Roster-Sperre und blockieren deshalb nicht die normale Roster-API.

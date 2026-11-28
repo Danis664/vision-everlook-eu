@@ -1,0 +1,1220 @@
+[
+  {
+    "name": "Layelle",
+    "surname": "Stormstrike",
+    "url": "/de_de/character/eu/layelle-stormstrike",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-layelle-stormstrike",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Willy",
+    "surname": "Wichtel",
+    "url": "/de_de/character/eu/willy-wichtel",
+    "level": 37,
+    "isOutdated": false,
+    "_id": "eu-willy-wichtel",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Roled",
+    "surname": "Ku",
+    "url": "/de_de/character/eu/roled-ku",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-roled-ku",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Skaya",
+    "surname": "Zerza",
+    "url": "/de_de/character/eu/skaya-zerza",
+    "level": 45,
+    "isOutdated": false,
+    "_id": "eu-skaya-zerza",
+    "class": {
+      "name": "Priester",
+      "enum": "PRIEST",
+      "slug": "priest",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Àldiener",
+    "surname": "Bloodhound",
+    "url": "/de_de/character/eu/àldiener-bloodhound",
+    "level": 29,
+    "isOutdated": false,
+    "_id": "eu-àldiener-bloodhound",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Sanona",
+    "surname": "Moonrise",
+    "url": "/de_de/character/eu/sanona-moonrise",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-sanona-moonrise",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Layelle",
+    "surname": "Corruption",
+    "url": "/de_de/character/eu/layelle-corruption",
+    "level": 19,
+    "isOutdated": false,
+    "_id": "eu-layelle-corruption",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Zari",
+    "surname": "Sunrise",
+    "url": "/de_de/character/eu/zari-sunrise",
+    "level": 10,
+    "isOutdated": false,
+    "_id": "eu-zari-sunrise",
+    "class": {
+      "name": "Priester",
+      "enum": "PRIEST",
+      "slug": "priest",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Bruce",
+    "surname": "Willes",
+    "url": "/de_de/character/eu/bruce-willes",
+    "level": 29,
+    "isOutdated": false,
+    "_id": "eu-bruce-willes",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Larandar",
+    "surname": "Bloodhound",
+    "url": null,
+    "level": 4,
+    "isOutdated": false,
+    "_id": "eu-larandar-bloodhound",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Hataali",
+    "surname": "Ogimaa",
+    "url": "/de_de/character/eu/hataali-ogimaa",
+    "level": 27,
+    "isOutdated": false,
+    "_id": "eu-hataali-ogimaa",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Lynn",
+    "surname": "Stormweaver",
+    "url": "/de_de/character/eu/lynn-stormweaver",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-lynn-stormweaver",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Valeera",
+    "surname": "Mondglanz",
+    "url": "/de_de/character/eu/valeera-mondglanz",
+    "level": 43,
+    "isOutdated": false,
+    "_id": "eu-valeera-mondglanz",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Lynx",
+    "surname": "Thunderbow",
+    "url": "/de_de/character/eu/lynx-thunderbow",
+    "level": 10,
+    "isOutdated": false,
+    "_id": "eu-lynx-thunderbow",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Tyrex",
+    "surname": "Bloodrage",
+    "url": null,
+    "level": 7,
+    "isOutdated": false,
+    "_id": "eu-tyrex-bloodrage",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Temaire",
+    "surname": "Bloodhound",
+    "url": "/de_de/character/eu/temaire-bloodhound",
+    "level": 10,
+    "isOutdated": false,
+    "_id": "eu-temaire-bloodhound",
+    "class": {
+      "name": "Magier",
+      "enum": "MAGE",
+      "slug": "mage",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Seliya",
+    "surname": "Vael",
+    "url": "/de_de/character/eu/seliya-vael",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-seliya-vael",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Hydewite",
+    "surname": "Puuh",
+    "url": null,
+    "level": 8,
+    "isOutdated": false,
+    "_id": "eu-hydewite-puuh",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Sheda",
+    "surname": "Jujin",
+    "url": "/de_de/character/eu/sheda-jujin",
+    "level": 42,
+    "isOutdated": false,
+    "_id": "eu-sheda-jujin",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Samolay",
+    "surname": "Runebreaker",
+    "url": "/de_de/character/eu/samolay-runebreaker",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-samolay-runebreaker",
+    "class": {
+      "name": "Magier",
+      "enum": "MAGE",
+      "slug": "mage",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Zuku",
+    "surname": "Vision",
+    "url": "/de_de/character/eu/zuku-vision",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-zuku-vision",
+    "class": {
+      "name": "Paladin",
+      "enum": "PALADIN",
+      "slug": "paladin",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Hellraiser",
+    "surname": "Pinhead",
+    "url": "/de_de/character/eu/hellraiser-pinhead",
+    "level": 37,
+    "isOutdated": false,
+    "_id": "eu-hellraiser-pinhead",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Shámankíng",
+    "surname": "Earthshaker",
+    "url": "/de_de/character/eu/shámankíng-earthshaker",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-shámankíng-earthshaker",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Flîtz",
+    "surname": "Piepe",
+    "url": "/de_de/character/eu/flîtz-piepe",
+    "level": 46,
+    "isOutdated": false,
+    "_id": "eu-flîtz-piepe",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Varkuun",
+    "surname": "Schwarzhuf",
+    "url": "/de_de/character/eu/varkuun-schwarzhuf",
+    "level": 19,
+    "isOutdated": false,
+    "_id": "eu-varkuun-schwarzhuf",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Patron",
+    "surname": "Posi",
+    "url": "/de_de/character/eu/patron-posi",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-patron-posi",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Prophet",
+    "surname": "Posi",
+    "url": null,
+    "level": 6,
+    "isOutdated": false,
+    "_id": "eu-prophet-posi",
+    "class": {
+      "name": "Priester",
+      "enum": "PRIEST",
+      "slug": "priest",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Stille",
+    "surname": "Bob",
+    "url": "/de_de/character/eu/stille-bob",
+    "level": 56,
+    "isOutdated": false,
+    "_id": "eu-stille-bob",
+    "class": {
+      "name": "Priester",
+      "enum": "PRIEST",
+      "slug": "priest",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Oo",
+    "surname": "Crusher",
+    "url": "/de_de/character/eu/oo-crusher",
+    "level": 47,
+    "isOutdated": false,
+    "_id": "eu-oo-crusher",
+    "class": {
+      "name": "Schurke",
+      "enum": "ROGUE",
+      "slug": "rogue",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Arkti",
+    "surname": "Lichtaus",
+    "url": "/de_de/character/eu/arkti-lichtaus",
+    "level": 12,
+    "isOutdated": false,
+    "_id": "eu-arkti-lichtaus",
+    "class": {
+      "name": "Paladin",
+      "enum": "PALADIN",
+      "slug": "paladin",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Deadray",
+    "surname": "Dotdealer",
+    "url": "/de_de/character/eu/deadray-dotdealer",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-deadray-dotdealer",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Nio",
+    "surname": "Valtheris",
+    "url": "/de_de/character/eu/nio-valtheris",
+    "level": 45,
+    "isOutdated": false,
+    "_id": "eu-nio-valtheris",
+    "class": {
+      "name": "Schurke",
+      "enum": "ROGUE",
+      "slug": "rogue",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Mathanas",
+    "surname": "Frost",
+    "url": "/de_de/character/eu/mathanas-frost",
+    "level": 55,
+    "isOutdated": false,
+    "_id": "eu-mathanas-frost",
+    "class": {
+      "name": "Magier",
+      "enum": "MAGE",
+      "slug": "mage",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Honk",
+    "surname": "Derheiler",
+    "url": "/de_de/character/eu/honk-derheiler",
+    "level": 48,
+    "isOutdated": false,
+    "_id": "eu-honk-derheiler",
+    "class": {
+      "name": "Paladin",
+      "enum": "PALADIN",
+      "slug": "paladin",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Frostschock",
+    "surname": "Schockfrost",
+    "url": null,
+    "level": 3,
+    "isOutdated": false,
+    "_id": "eu-frostschock-schockfrost",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Rotoblast",
+    "surname": "Doomcaller",
+    "url": "/de_de/character/eu/rotoblast-doomcaller",
+    "level": 16,
+    "isOutdated": false,
+    "_id": "eu-rotoblast-doomcaller",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Tamarez",
+    "surname": "Titan",
+    "url": "/de_de/character/eu/tamarez-titan",
+    "level": 29,
+    "isOutdated": false,
+    "_id": "eu-tamarez-titan",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Predicted",
+    "surname": "Vision",
+    "url": "/de_de/character/eu/predicted-vision",
+    "level": 16,
+    "isOutdated": false,
+    "_id": "eu-predicted-vision",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Styæ",
+    "surname": "Toxic",
+    "url": null,
+    "level": 2,
+    "isOutdated": false,
+    "_id": "eu-styæ-toxic",
+    "class": {
+      "name": "Schurke",
+      "enum": "ROGUE",
+      "slug": "rogue",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Raxxa",
+    "surname": "Sturmschrei",
+    "url": "/de_de/character/eu/raxxa-sturmschrei",
+    "level": 37,
+    "isOutdated": false,
+    "_id": "eu-raxxa-sturmschrei",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Xano",
+    "surname": "Veyr",
+    "url": "/de_de/character/eu/xano-veyr",
+    "level": 38,
+    "isOutdated": false,
+    "_id": "eu-xano-veyr",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Xano",
+    "surname": "Veyl",
+    "url": null,
+    "level": 6,
+    "isOutdated": false,
+    "_id": "eu-xano-veyl",
+    "class": {
+      "name": "Magier",
+      "enum": "MAGE",
+      "slug": "mage",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Baggl",
+    "surname": "Bank",
+    "url": null,
+    "level": 3,
+    "isOutdated": false,
+    "_id": "eu-baggl-bank",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Lettudot",
+    "surname": "Lettu",
+    "url": "/de_de/character/eu/lettudot-lettu",
+    "level": 37,
+    "isOutdated": false,
+    "_id": "eu-lettudot-lettu",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Tikki",
+    "surname": "Trinkgeld",
+    "url": "/de_de/character/eu/tikki-trinkgeld",
+    "level": 13,
+    "isOutdated": false,
+    "_id": "eu-tikki-trinkgeld",
+    "class": {
+      "name": "Magier",
+      "enum": "MAGE",
+      "slug": "mage",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Schurkentime",
+    "surname": "Vision",
+    "url": "/de_de/character/eu/schurkentime-vision",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-schurkentime-vision",
+    "class": {
+      "name": "Schurke",
+      "enum": "ROGUE",
+      "slug": "rogue",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Xano",
+    "surname": "Bank",
+    "url": null,
+    "level": 3,
+    "isOutdated": false,
+    "_id": "eu-xano-bank",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Philo",
+    "surname": "Sopfia",
+    "url": "/de_de/character/eu/philo-sopfia",
+    "level": 37,
+    "isOutdated": false,
+    "_id": "eu-philo-sopfia",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Bychok",
+    "surname": "Musterkuh",
+    "url": "/de_de/character/eu/bychok-musterkuh",
+    "level": 59,
+    "isOutdated": false,
+    "_id": "eu-bychok-musterkuh",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Mîese",
+    "surname": "Briese",
+    "url": "/de_de/character/eu/mîese-briese",
+    "level": 37,
+    "isOutdated": false,
+    "_id": "eu-mîese-briese",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Ioana",
+    "surname": "Bones",
+    "url": null,
+    "level": 6,
+    "isOutdated": false,
+    "_id": "eu-ioana-bones",
+    "class": {
+      "name": "Magier",
+      "enum": "MAGE",
+      "slug": "mage",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Itancho",
+    "surname": "Soulreaper",
+    "url": "/de_de/character/eu/itancho-soulreaper",
+    "level": 42,
+    "isOutdated": false,
+    "_id": "eu-itancho-soulreaper",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Gharzog",
+    "surname": "Edocsil",
+    "url": null,
+    "level": 4,
+    "isOutdated": false,
+    "_id": "eu-gharzog-edocsil",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Baggl",
+    "surname": "Bärenherz",
+    "url": "/de_de/character/eu/baggl-bärenherz",
+    "level": 41,
+    "isOutdated": false,
+    "_id": "eu-baggl-bärenherz",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Styæ",
+    "surname": "Venenum",
+    "url": "/de_de/character/eu/styæ-venenum",
+    "level": 38,
+    "isOutdated": false,
+    "_id": "eu-styæ-venenum",
+    "class": {
+      "name": "Schurke",
+      "enum": "ROGUE",
+      "slug": "rogue",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Trôst",
+    "surname": "Darkskerry",
+    "url": "/de_de/character/eu/trôst-darkskerry",
+    "level": 55,
+    "isOutdated": false,
+    "_id": "eu-trôst-darkskerry",
+    "class": {
+      "name": "Schurke",
+      "enum": "ROGUE",
+      "slug": "rogue",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Schatten",
+    "surname": "Fummler",
+    "url": "/de_de/character/eu/schatten-fummler",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-schatten-fummler",
+    "class": {
+      "name": "Schurke",
+      "enum": "ROGUE",
+      "slug": "rogue",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Gorak",
+    "surname": "Nightwisper",
+    "url": "/de_de/character/eu/gorak-nightwisper",
+    "level": 46,
+    "isOutdated": false,
+    "_id": "eu-gorak-nightwisper",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Hellraiser",
+    "surname": "Butterball",
+    "url": "/de_de/character/eu/hellraiser-butterball",
+    "level": 35,
+    "isOutdated": false,
+    "_id": "eu-hellraiser-butterball",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Hellraiser",
+    "surname": "Chatterer",
+    "url": "/de_de/character/eu/hellraiser-chatterer",
+    "level": 35,
+    "isOutdated": false,
+    "_id": "eu-hellraiser-chatterer",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Hellraiser",
+    "surname": "Throat",
+    "url": "/de_de/character/eu/hellraiser-throat",
+    "level": 35,
+    "isOutdated": false,
+    "_id": "eu-hellraiser-throat",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Hellraiser",
+    "surname": "Auditor",
+    "url": "/de_de/character/eu/hellraiser-auditor",
+    "level": 35,
+    "isOutdated": false,
+    "_id": "eu-hellraiser-auditor",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Arlexo",
+    "surname": "Goldhorn",
+    "url": "/de_de/character/eu/arlexo-goldhorn",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-arlexo-goldhorn",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Env",
+    "surname": "Yx",
+    "url": "/de_de/character/eu/env-yx",
+    "level": 59,
+    "isOutdated": false,
+    "_id": "eu-env-yx",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Chrisso",
+    "surname": "Chrissô",
+    "url": "/de_de/character/eu/chrisso-chrissô",
+    "level": 44,
+    "isOutdated": false,
+    "_id": "eu-chrisso-chrissô",
+    "class": {
+      "name": "Magier",
+      "enum": "MAGE",
+      "slug": "mage",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Tanking",
+    "surname": "Po",
+    "url": "/de_de/character/eu/tanking-po",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-tanking-po",
+    "class": {
+      "name": "Paladin",
+      "enum": "PALADIN",
+      "slug": "paladin",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Willi",
+    "surname": "Zischknall",
+    "url": "/de_de/character/eu/willi-zischknall",
+    "level": 21,
+    "isOutdated": false,
+    "_id": "eu-willi-zischknall",
+    "class": {
+      "name": "Hexenmeister",
+      "enum": "WARLOCK",
+      "slug": "warlock",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Planeta",
+    "surname": "Luna",
+    "url": "/de_de/character/eu/planeta-luna",
+    "level": 60,
+    "isOutdated": false,
+    "_id": "eu-planeta-luna",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Antherioz",
+    "surname": "Rabenfluch",
+    "url": "/de_de/character/eu/antherioz-rabenfluch",
+    "level": 36,
+    "isOutdated": false,
+    "_id": "eu-antherioz-rabenfluch",
+    "class": {
+      "name": "Priester",
+      "enum": "PRIEST",
+      "slug": "priest",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Burgy",
+    "surname": "Kin",
+    "url": "/de_de/character/eu/burgy-kin",
+    "level": 15,
+    "isOutdated": false,
+    "_id": "eu-burgy-kin",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Braîn",
+    "surname": "Wash",
+    "url": "/de_de/character/eu/braîn-wash",
+    "level": 34,
+    "isOutdated": false,
+    "_id": "eu-braîn-wash",
+    "class": {
+      "name": "Paladin",
+      "enum": "PALADIN",
+      "slug": "paladin",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Bluesbrother",
+    "surname": "Aykroyd",
+    "url": "/de_de/character/eu/bluesbrother-aykroyd",
+    "level": 18,
+    "isOutdated": false,
+    "_id": "eu-bluesbrother-aykroyd",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Zandhira",
+    "surname": "Ashbane",
+    "url": "/de_de/character/eu/zandhira-ashbane",
+    "level": 18,
+    "isOutdated": false,
+    "_id": "eu-zandhira-ashbane",
+    "class": {
+      "name": "Magier",
+      "enum": "MAGE",
+      "slug": "mage",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Arloria",
+    "surname": "Arlight",
+    "url": "/de_de/character/eu/arloria-arlight",
+    "level": 16,
+    "isOutdated": false,
+    "_id": "eu-arloria-arlight",
+    "class": {
+      "name": "Paladin",
+      "enum": "PALADIN",
+      "slug": "paladin",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Ixion",
+    "surname": "Vision",
+    "url": "/de_de/character/eu/ixion-vision",
+    "level": 30,
+    "isOutdated": false,
+    "_id": "eu-ixion-vision",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Sybreed",
+    "surname": "Caliban",
+    "url": "/de_de/character/eu/sybreed-caliban",
+    "level": 30,
+    "isOutdated": false,
+    "_id": "eu-sybreed-caliban",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Warchyld",
+    "surname": "Krähenfels",
+    "url": "/de_de/character/eu/warchyld-krähenfels",
+    "level": 30,
+    "isOutdated": false,
+    "_id": "eu-warchyld-krähenfels",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Unas",
+    "surname": "Larry",
+    "url": "/de_de/character/eu/unas-larry",
+    "level": 21,
+    "isOutdated": false,
+    "_id": "eu-unas-larry",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Krachbummtod",
+    "surname": "Odinssohn",
+    "url": "/de_de/character/eu/krachbummtod-odinssohn",
+    "level": 30,
+    "isOutdated": false,
+    "_id": "eu-krachbummtod-odinssohn",
+    "class": {
+      "name": "Jäger",
+      "enum": "HUNTER",
+      "slug": "hunter",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Mister",
+    "surname": "Henky",
+    "url": null,
+    "level": 7,
+    "isOutdated": false,
+    "_id": "eu-mister-henky",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Xano",
+    "surname": "Pe",
+    "url": "/de_de/character/eu/xano-pe",
+    "level": 12,
+    "isOutdated": false,
+    "_id": "eu-xano-pe",
+    "class": {
+      "name": "Paladin",
+      "enum": "PALADIN",
+      "slug": "paladin",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Dudumat",
+    "surname": "Vision",
+    "url": "/de_de/character/eu/dudumat-vision",
+    "level": 12,
+    "isOutdated": false,
+    "_id": "eu-dudumat-vision",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Rhoxx",
+    "surname": "Bloodthorn",
+    "url": null,
+    "level": 6,
+    "isOutdated": false,
+    "_id": "eu-rhoxx-bloodthorn",
+    "class": {
+      "name": "Druide",
+      "enum": "DRUID",
+      "slug": "druid",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Light",
+    "surname": "Valtheris",
+    "url": null,
+    "level": 3,
+    "isOutdated": false,
+    "_id": "eu-light-valtheris",
+    "class": {
+      "name": "Priester",
+      "enum": "PRIEST",
+      "slug": "priest",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Rhoxx",
+    "surname": "Stormcaller",
+    "url": "/de_de/character/eu/rhoxx-stormcaller",
+    "level": 27,
+    "isOutdated": false,
+    "_id": "eu-rhoxx-stormcaller",
+    "class": {
+      "name": "Schamane",
+      "enum": "SHAMAN",
+      "slug": "shaman",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Vision",
+    "surname": "Gildenbank",
+    "url": null,
+    "level": 1,
+    "isOutdated": false,
+    "_id": "eu-vision-gildenbank",
+    "class": {
+      "name": "Krieger",
+      "enum": "WARRIOR",
+      "slug": "warrior",
+      "__typename": "PlayableClass"
+    }
+  },
+  {
+    "name": "Roled",
+    "surname": "Mage",
+    "url": null,
+    "level": 8,
+    "isOutdated": false,
+    "_id": "eu-roled-mage",
+    "class": {
+      "name": "Magier",
+      "enum": "MAGE",
+      "slug": "mage",
+      "__typename": "PlayableClass"
+    }
+  }
+]

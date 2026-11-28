@@ -1,0 +1,656 @@
+[
+  {
+    "id": "forever-a-1",
+    "character": "Zuku Vision",
+    "className": "Paladin",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-2",
+    "character": "Seliya Vael",
+    "className": "Druide",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-3",
+    "character": "Honk Derheiler",
+    "className": "Paladin",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-4",
+    "character": "Iworsnet",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-a-5",
+    "character": "Sanona Moonrise",
+    "className": "Druide",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-6",
+    "character": "Lorilup",
+    "className": "Unbekannt",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-7",
+    "character": "Xano Veyr",
+    "className": "Jäger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-8",
+    "character": "Àldiener Bloodhound",
+    "className": "Schamane",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-9",
+    "character": "Côrum",
+    "className": "Unbekannt",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-10",
+    "character": "Styæ Venenum",
+    "className": "Schurke",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-11",
+    "character": "Rocman",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-a-12",
+    "character": "Unas Larry",
+    "className": "Druide",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-13",
+    "character": "Deadray Dotdealer",
+    "className": "Hexenmeister",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-14",
+    "character": "Bychok Musterkuh",
+    "className": "Jäger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-15",
+    "character": "Baggl Bärenherz",
+    "className": "Krieger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-16",
+    "character": "Patron Posi",
+    "className": "Jäger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-17",
+    "character": "Jagatrox",
+    "className": "Unbekannt",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-18",
+    "character": "Bravofoxecho",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-a-19",
+    "character": "Mathanas Frost",
+    "className": "Magier",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-20",
+    "character": "Radisa",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-a-21",
+    "character": "Krachbummtod",
+    "className": "Unbekannt",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-22",
+    "character": "Flîtz Piepe",
+    "className": "Jäger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-23",
+    "character": "Vipson",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-a-24",
+    "character": "Lettudot Lettu",
+    "className": "Hexenmeister",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-25",
+    "character": "Derdokter",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-a-26",
+    "character": "Trolgamal",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-a-27",
+    "character": "Skaya Zerza",
+    "className": "Priester",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-28",
+    "character": "Bondai",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-a-29",
+    "character": "Rotoblast Doomcaller",
+    "className": "Hexenmeister",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a-30",
+    "character": "Gorak Nightwisper",
+    "className": "Druide",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-3",
+    "character": "Nalfo",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-4",
+    "character": "Ancida",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-5",
+    "character": "Itancho Soulreaper",
+    "className": "Hexenmeister",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-6",
+    "character": "Breznsalzér",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-7",
+    "character": "Tanking Po",
+    "className": "Paladin",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-8",
+    "character": "Frostitia",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-10",
+    "character": "Tomjäger",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-11",
+    "character": "Arlexo Goldhorn",
+    "className": "Druide",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-12",
+    "character": "Chrisso Chrissô",
+    "className": "Magier",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-13",
+    "character": "Nêo",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-14",
+    "character": "Drumago",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-15",
+    "character": "Enyrá",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-16",
+    "character": "Selthar",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-17",
+    "character": "Sneya",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-19",
+    "character": "Tubatunte",
+    "className": "Unbekannt",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-20",
+    "character": "Megnie",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-21",
+    "character": "Mokresh",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-22",
+    "character": "Burgy Kin",
+    "className": "Druide",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-25",
+    "character": "Nyru",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-27",
+    "character": "Analgetikum",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-28",
+    "character": "Zeyzan",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-29",
+    "character": "Kyogai",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-30",
+    "character": "Mirgole",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-31",
+    "character": "Envyxx",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-32",
+    "character": "Drujah",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-33",
+    "character": "Raxxa Sturmschrei",
+    "className": "Schamane",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-34",
+    "character": "Tatze",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-35",
+    "character": "Antherioz Rabenfluch",
+    "className": "Priester",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-38",
+    "character": "Liaanaa",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-39",
+    "character": "Doktorant",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-40",
+    "character": "Malakey",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-42",
+    "character": "Dinowsour",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-43",
+    "character": "Vanadon",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-44",
+    "character": "Dredlok",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-45",
+    "character": "Morfay",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-46",
+    "character": "Skaria",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-47",
+    "character": "Gorania",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-48",
+    "character": "Philo Sopfia",
+    "className": "Hexenmeister",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-49",
+    "character": "Altaî",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-50",
+    "character": "Mîese Briese",
+    "className": "Schamane",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-51",
+    "character": "Osseum",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-52",
+    "character": "Racla",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-53",
+    "character": "Dhuzljin",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-54",
+    "character": "Umbranos",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-55",
+    "character": "Ðips",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-56",
+    "character": "Raggnok",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-57",
+    "character": "Planeta Luna",
+    "className": "Krieger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-58",
+    "character": "Thirya",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-59",
+    "character": "Bonesheal",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-60",
+    "character": "Lyisía",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-61",
+    "character": "Kitsune",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-62",
+    "character": "Sheda Jujin",
+    "className": "Jäger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-63",
+    "character": "Fjinda",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-64",
+    "character": "Amarandel",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-p-65",
+    "character": "Trôst Darkskerry",
+    "className": "Schurke",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-67",
+    "character": "Zandhira",
+    "className": "Magier",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-68",
+    "character": "Varkuun Schwarzhuf",
+    "className": "Krieger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-p-69",
+    "character": "Mosquito",
+    "className": "Unbekannt",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-79bbcb84670644b1",
+    "character": "Lynn Stormweaver",
+    "className": "Schamane",
+    "destination": "active"
+  },
+  {
+    "id": "forever-ba5275d7b72981f3",
+    "character": "Layelle Stormstrike",
+    "className": "Schamane",
+    "destination": "active"
+  },
+  {
+    "id": "forever-3239b85a12628832",
+    "character": "Flizzi",
+    "className": "Schamane",
+    "destination": "pause"
+  },
+  {
+    "id": "forever-244ce35b4150937f",
+    "character": "Oo Crusher",
+    "className": "Schurke",
+    "destination": "active"
+  },
+  {
+    "id": "forever-9e707ba4748b553b",
+    "character": "Hataali Ogimaa",
+    "className": "Schamane",
+    "destination": "active"
+  },
+  {
+    "id": "forever-452356743dcdbb40",
+    "character": "Samolay Runebreaker",
+    "className": "Magier",
+    "destination": "active"
+  },
+  {
+    "id": "forever-aecce85408b1254d",
+    "character": "Valeera Mondglanz",
+    "className": "Druide",
+    "destination": "active"
+  },
+  {
+    "id": "forever-a5aeb50af088394d",
+    "character": "Stille Bob",
+    "className": "Priester",
+    "destination": "active"
+  },
+  {
+    "id": "forever-e7167a137c7629e7",
+    "character": "Nio Valtheris",
+    "className": "Schurke",
+    "destination": "active"
+  },
+  {
+    "id": "forever-c106e66bf54974ea",
+    "character": "Roled Ku",
+    "className": "Krieger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-cf1686faf5e7695a",
+    "character": "Ixion Vision",
+    "className": "Druide",
+    "destination": "active"
+  },
+  {
+    "id": "forever-99227435ac0336a9",
+    "character": "Rhoxx",
+    "className": "Schamane",
+    "destination": "active"
+  },
+  {
+    "id": "forever-09ae88e782abb192",
+    "character": "Jokaii",
+    "className": "Unbekannt",
+    "destination": "active"
+  },
+  {
+    "id": "forever-21eb14dcf5664dd3",
+    "character": "Zandhira Ashbane",
+    "className": "Hexenmeister",
+    "destination": "active"
+  },
+  {
+    "id": "forever-b291616fd535f141",
+    "character": "Rangoon",
+    "className": "Unbekannt",
+    "destination": "active"
+  },
+  {
+    "id": "forever-c1cbf748ff6fbac9",
+    "character": "Env Yx",
+    "className": "Druide",
+    "destination": "active"
+  },
+  {
+    "id": "forever-e6ce4803d698f99a",
+    "character": "Shámankíng Earthshaker",
+    "className": "Schamane",
+    "destination": "active"
+  },
+  {
+    "id": "forever-678f0983e20c8209",
+    "character": "Willi Zischknall",
+    "className": "Hexenmeister",
+    "destination": "active"
+  },
+  {
+    "id": "forever-2d9383f0869135e2",
+    "character": "Sybreed Caliban",
+    "className": "Schamane",
+    "destination": "active"
+  },
+  {
+    "id": "forever-88d5c6c2b848fa21",
+    "character": "Warchyld Krähenfels",
+    "className": "Krieger",
+    "destination": "active"
+  },
+  {
+    "id": "forever-704b43c18ef5f622",
+    "character": "Willy Wichtel",
+    "className": "Hexenmeister",
+    "destination": "active"
+  }
+]

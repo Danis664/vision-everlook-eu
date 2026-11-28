@@ -1,0 +1,512 @@
+"""Focused level-cache tests. All source calls and time are simulated."""
+import copy
+import importlib.util
+import json
+import queue
+import sys
+import threading
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from datetime import datetime
+from pathlib import Path
+
+
+HERE = Path(__file__).resolve().parent
+SPEC = importlib.util.spec_from_file_location("vision_levels_test_server", HERE / "server.py")
+server = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = server
+SPEC.loader.exec_module(server)
+
+NOW = 1795852800.0
+
+
+def timestamp(value):
+    return datetime.fromisoformat(value.replace("Z", "+00:00")).timestamp()
+
+
+def player(identifier="p1", name="Zuku Vision"):
+    return {"id": identifier, "character": name, "destination": "active"}
+
+
+def member(name="Zuku", surname="Vision", level=60, **changes):
+    result = {
+        "_id": "eu-" + name.lower() + "-" + surname.lower(),
+        "url": "/de_de/character/eu/" + name.lower() + "-" + surname.lower(),
+        "name": name,
+        "surname": surname,
+        "region": "eu",
+        "level": level,
+        "isOutdated": False,
+        "class": {"name": "Paladin", "enum": "PALADIN", "slug": "paladin"},
+    }
+    result.update(changes)
+    return result
+
+
+def guild(*characters, max_level=60):
+    return {
+        "data": {
+            "GameConstants": {"maxLevel": max_level},
+            "Guild": {"roster": [{"character": value} for value in characters]},
+        }
+    }
+
+
+def found(character, level=None):
+    return {
+        "status": "found",
+        "character": {
+            "name": character["name"],
+            "realm": "@eu",
+            "dataEnv": 16,
+            "level": character["level"] if level is None else level,
+            "timestamp": 1795821682,
+            "armory": {
+                "region": "eu",
+                "surname": character["surname"],
+                "id": 1676690,
+                "lastModified": 1795821682,
+            },
+        },
+    }
+
+
+class Clock:
+    def __init__(self):
+        self.now = NOW
+
+    def __call__(self):
+        return self.now
+
+    def advance(self, seconds):
+        self.now += seconds
+
+
+class Scheduler:
+    """Capture daemon work without starting a network-capable real worker."""
+
+    def __init__(self):
+        self.jobs = []
+        self.lock = threading.Lock()
+
+    def start(self, target):
+        with self.lock:
+            self.jobs.append(target)
+
+    def pop(self):
+        with self.lock:
+            return self.jobs.pop(0)
+
+    def run(self):
+        self.pop()()
+
+    def __len__(self):
+        with self.lock:
+            return len(self.jobs)
+
+
+class Harness:
+    def __init__(self, players=None, responses=None, wowhead=None):
+        self.clock = Clock()
+        self.scheduler = Scheduler()
+        self.players = [player()] if players is None else players
+        self.responses = [guild(member())] if responses is None else responses
+        self.guild_calls = 0
+        self.wowhead_calls = []
+        self.wowhead = wowhead or (lambda value: found(value))
+        self.service = server.LevelsService(
+            roster_loader=lambda: copy.deepcopy(self.players),
+            guild_fetch=self.fetch_guild,
+            wowhead_fetch=self.fetch_wowhead,
+            clock=self.clock,
+            monotonic=self.clock,
+            sleeper=self.clock.advance,
+            start_thread=self.scheduler.start,
+        )
+
+    def fetch_guild(self):
+        index = min(self.guild_calls, len(self.responses) - 1)
+        self.guild_calls += 1
+        value = self.responses[index]
+        if isinstance(value, Exception):
+            raise value
+        return copy.deepcopy(value)
+
+    def fetch_wowhead(self, value):
+        self.wowhead_calls.append((value["name"], value["surname"]))
+        return self.wowhead(copy.deepcopy(value))
+
+    def snapshot(self):
+        return self.service.snapshot()
+
+    def ready(self):
+        self.snapshot()
+        self.scheduler.run()
+        return self.snapshot()
+
+
+class LevelsCacheTests(unittest.TestCase):
+    def test_first_request_is_pending_and_concurrent_reads_are_singleflight(self):
+        h = Harness()
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            snapshots = list(pool.map(lambda _: h.snapshot(), range(24)))
+        self.assertEqual(len(h.scheduler), 1)
+        self.assertEqual(h.guild_calls, 0)
+        for result in snapshots:
+            self.assertEqual(result["status"], "refreshing")
+            self.assertEqual(result["source"], "blizzard-armory")
+            self.assertEqual(result["refreshSeconds"], 900)
+            self.assertEqual(result["levels"]["p1"]["status"], "pending")
+            self.assertIsNone(result["levels"]["p1"]["level"])
+        h.scheduler.run()
+        ready = h.snapshot()
+        self.assertEqual(ready["status"], "ok")
+        self.assertEqual(ready["levels"]["p1"]["level"], 60)
+        self.assertEqual(ready["levels"]["p1"]["comparison"]["status"], "match")
+        self.assertEqual(h.guild_calls, 1)
+        self.assertEqual(len(h.scheduler), 0)
+
+    def test_cache_ttl_does_not_fetch_on_each_poll(self):
+        h = Harness()
+        ready = h.ready()
+        for _ in range(20):
+            h.snapshot()
+        self.assertEqual(h.guild_calls, 1)
+        self.assertEqual(len(h.scheduler), 0)
+        h.clock.now = timestamp(ready["checkedAt"]) + 899
+        h.snapshot()
+        self.assertEqual(len(h.scheduler), 0)
+        h.clock.advance(2)
+        h.snapshot()
+        self.assertEqual(len(h.scheduler), 1)
+        h.scheduler.run()
+        self.assertEqual(h.guild_calls, 2)
+
+    def test_guild_levels_are_published_before_slow_comparisons(self):
+        entered, release = threading.Event(), threading.Event()
+
+        def delayed(character):
+            entered.set()
+            if not release.wait(5):
+                raise RuntimeError("test comparison was not released")
+            return found(character)
+
+        h = Harness(wowhead=delayed)
+        h.snapshot()
+        worker = threading.Thread(target=h.scheduler.pop(), daemon=True)
+        worker.start()
+        replies = queue.Queue()
+        try:
+            self.assertTrue(entered.wait(2), "background comparison did not start")
+            reader = threading.Thread(target=lambda: replies.put(h.snapshot()), daemon=True)
+            reader.start()
+            result = replies.get(timeout=1)
+            self.assertEqual(result["levels"]["p1"]["level"], 60)
+            self.assertEqual(result["levels"]["p1"]["status"], "ok")
+            self.assertEqual(h.guild_calls, 1)
+            self.assertEqual(len(h.scheduler), 0)
+        finally:
+            release.set()
+            worker.join(timeout=3)
+        self.assertFalse(worker.is_alive())
+
+    def test_strict_unicode_full_names_and_parenthetical_name_key(self):
+        h = Harness(
+            players=[
+                player("full", "  Baggl   Ba\u0308renherz (Raid)  "),
+                player("wrong", "Baggl Barenherz"),
+                player("short", "Baggl"),
+            ],
+            responses=[guild(member("Baggl", "Bärenherz", 41))],
+        )
+        result = h.ready()["levels"]
+        self.assertEqual(result["full"]["nameKey"], "baggl bärenherz (raid)")
+        self.assertEqual(result["full"]["character"], "Baggl Bärenherz")
+        self.assertEqual(result["full"]["level"], 41)
+        self.assertIn("baggl-b%C3%A4renherz", result["full"]["armoryUrl"])
+        self.assertEqual(result["wrong"]["status"], "not_found")
+        self.assertEqual(result["short"]["status"], "missing_name")
+        self.assertIsNone(result["wrong"]["level"])
+        self.assertIsNone(result["short"]["level"])
+        self.assertEqual(len(h.wowhead_calls), 1)
+
+    def test_duplicate_full_source_name_is_ambiguous(self):
+        h = Harness(responses=[guild(member(level=59), member(level=60))])
+        result = h.ready()["levels"]["p1"]
+        self.assertEqual(result["status"], "ambiguous")
+        self.assertIsNone(result["level"])
+        self.assertEqual(h.wowhead_calls, [])
+
+    def test_multiple_trailing_notes_match_but_middle_parentheses_do_not(self):
+        h = Harness(players=[
+            player("trailing", "Zuku Vision (alt) (zweite Notiz)"),
+            player("middle", "Zuku (alt) Vision"),
+        ])
+        result = h.ready()["levels"]
+        self.assertEqual(result["trailing"]["level"], 60)
+        self.assertEqual(
+            result["trailing"]["nameKey"], "zuku vision (alt) (zweite notiz)"
+        )
+        self.assertEqual(result["middle"]["status"], "not_found")
+        self.assertIsNone(result["middle"]["level"])
+        self.assertEqual(result["middle"]["nameKey"], "zuku (alt) vision")
+
+    def test_name_change_cannot_reuse_previous_players_level(self):
+        h = Harness(responses=[guild(member(), member("Xano", "Veyr", 38))])
+        self.assertEqual(h.ready()["levels"]["p1"]["level"], 60)
+        h.players[0]["character"] = "Other Person"
+        changed = h.snapshot()["levels"]["p1"]
+        self.assertEqual(changed["nameKey"], "other person")
+        self.assertIsNone(changed["level"])
+        h.players[0]["character"] = "Xano Veyr"
+        changed_again = h.snapshot()["levels"]["p1"]
+        self.assertEqual(changed_again["level"], 38)
+        self.assertEqual(changed_again["nameKey"], "xano veyr")
+        self.assertEqual(h.guild_calls, 1)
+
+    def test_source_failure_retains_stale_value_then_hides_after_24_hours(self):
+        failure = server.LevelSourceError("unavailable")
+        h = Harness(responses=[guild(member(level=55)), failure])
+        ready = h.ready()
+        checked_at = ready["levels"]["p1"]["checkedAt"]
+        h.clock.advance(901)
+        h.snapshot()
+        h.scheduler.run()
+        stale = h.snapshot()
+        self.assertEqual(stale["status"], "error")
+        self.assertEqual(stale["levels"]["p1"]["level"], 55)
+        self.assertEqual(stale["levels"]["p1"]["status"], "stale")
+        self.assertEqual(stale["levels"]["p1"]["checkedAt"], checked_at)
+        self.assertEqual(len(h.scheduler), 0)
+        h.clock.now = timestamp(checked_at) + 86401
+        expired = h.snapshot()
+        self.assertIsNone(expired["levels"]["p1"]["level"])
+        h.scheduler.run()
+        self.assertIsNone(h.snapshot()["levels"]["p1"]["level"])
+
+    def test_failures_use_exponential_bounded_backoff(self):
+        h = Harness(responses=[server.LevelSourceError("unavailable")])
+        previous = 0
+        for attempt in range(9):
+            h.snapshot()
+            self.assertEqual(len(h.scheduler), 1)
+            h.scheduler.run()
+            failed = h.snapshot()
+            delay = timestamp(failed["nextUpdateAt"]) - h.clock()
+            self.assertGreaterEqual(delay, 60)
+            self.assertLessEqual(delay, 3600)
+            self.assertGreaterEqual(delay, previous)
+            self.assertEqual(len(h.scheduler), 0)
+            self.assertIsNone(failed["levels"]["p1"]["level"])
+            h.clock.advance(delay - 1)
+            h.snapshot()
+            self.assertEqual(len(h.scheduler), 0)
+            h.clock.advance(2)
+            previous = delay
+        self.assertEqual(previous, 3600)
+
+    def test_retry_after_is_not_shortened_by_default_backoff(self):
+        h = Harness(responses=[server.LevelSourceError("throttled", retry_after=7200)])
+        h.snapshot()
+        h.scheduler.run()
+        failed = h.snapshot()
+        self.assertGreaterEqual(timestamp(failed["nextUpdateAt"]) - h.clock(), 7200)
+        h.clock.advance(3601)
+        h.snapshot()
+        self.assertEqual(len(h.scheduler), 0)
+
+    def test_upstream_outdated_does_not_create_or_replace_a_trusted_level(self):
+        initial = Harness(responses=[guild(member(level=60, isOutdated=True))])
+        self.assertIsNone(initial.ready()["levels"]["p1"]["level"])
+        h = Harness(responses=[
+            guild(member(level=55)),
+            guild(member(level=60, isOutdated=True)),
+        ])
+        original = h.ready()["levels"]["p1"]
+        h.clock.advance(901)
+        h.snapshot()
+        h.scheduler.run()
+        stale = h.snapshot()["levels"]["p1"]
+        self.assertEqual(stale["level"], 55)
+        self.assertEqual(stale["status"], "stale")
+        self.assertEqual(stale["checkedAt"], original["checkedAt"])
+
+    def test_wowhead_difference_does_not_replace_blizzard_level(self):
+        h = Harness(
+            responses=[guild(member("Xano", "Veyr", 38))],
+            players=[player(name="Xano Veyr")],
+            wowhead=lambda value: found(value, level=40),
+        )
+        result = h.ready()["levels"]["p1"]
+        self.assertEqual(result["level"], 38)
+        self.assertEqual(result["comparison"]["status"], "different")
+        self.assertEqual(result["comparison"]["level"], 40)
+
+    def test_wowhead_not_found_keeps_blizzard_value_and_no_zero(self):
+        h = Harness(wowhead=lambda _: {"status": "notFound"})
+        result = h.ready()["levels"]["p1"]
+        self.assertEqual(result["level"], 60)
+        self.assertEqual(result["comparison"]["status"], "unavailable")
+        self.assertIsNone(result["comparison"]["level"])
+
+    def test_comparison_rate_limit_stops_batch_and_resumes_without_guild_refetch(self):
+        calls = []
+
+        def lookup(value):
+            calls.append(value["name"])
+            if len(calls) == 1:
+                raise server.LevelSourceError("throttled", retry_after=600, stop_batch=True)
+            return found(value)
+
+        characters = [member("Alpha"), member("Beta"), member("Gamma")]
+        h = Harness(
+            players=[player(str(i), value["name"] + " Vision") for i, value in enumerate(characters)],
+            responses=[guild(*characters)],
+            wowhead=lookup,
+        )
+        ready = h.ready()
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(all(value["level"] == 60 for value in ready["levels"].values()))
+        h.clock.advance(599)
+        h.snapshot()
+        self.assertEqual(len(h.scheduler), 0)
+        h.clock.advance(2)
+        h.snapshot()
+        self.assertEqual(len(h.scheduler), 1)
+        h.scheduler.run()
+        self.assertGreater(len(calls), 1)
+        self.assertEqual(h.guild_calls, 1)
+
+    def test_comparison_batch_limit_and_continuation_keep_guild_ttl(self):
+        characters = [member("Member" + str(i)) for i in range(80)]
+        h = Harness(
+            players=[player(str(i), value["name"] + " Vision") for i, value in enumerate(characters)],
+            responses=[guild(*characters)],
+        )
+        h.ready()
+        first_batch = len(h.wowhead_calls)
+        self.assertGreater(first_batch, 0)
+        self.assertLessEqual(first_batch, 60)
+        self.assertLess(first_batch, 80)
+        h.clock.advance(61)
+        h.snapshot()
+        self.assertEqual(len(h.scheduler), 1)
+        h.scheduler.run()
+        self.assertGreater(len(h.wowhead_calls), first_batch)
+        self.assertEqual(len(set(h.wowhead_calls)), len(h.wowhead_calls))
+        self.assertEqual(h.guild_calls, 1)
+
+    def test_shared_full_name_comparison_is_deduplicated(self):
+        h = Harness(players=[player("p1"), player("p2", "Zuku Vision (Alias)")])
+        result = h.ready()
+        self.assertEqual(len(h.wowhead_calls), 1)
+        self.assertEqual(result["levels"]["p1"]["level"], 60)
+        self.assertEqual(result["levels"]["p2"]["level"], 60)
+
+    def test_current_sanitized_fixtures_have_exactly_48_full_name_matches(self):
+        characters = json.loads((HERE / "blizzard_guild_levels.fixture.json").read_text())
+        players = json.loads((HERE / "roster-names.json").read_text())
+        h = Harness(players=players, responses=[guild(*characters)], wowhead=lambda _: {"status": "notFound"})
+        result = h.ready()
+        values = list(result["levels"].values())
+        self.assertEqual(len(values), 109)
+        self.assertEqual(sum(value["level"] is not None for value in values), 48)
+        self.assertEqual(sum(value["level"] is None for value in values), 61)
+        self.assertEqual(len(h.wowhead_calls), 48)
+
+
+class SourceParserTests(unittest.TestCase):
+    def test_blizzard_invalid_or_empty_snapshot_is_rejected(self):
+        invalid = [
+            {},
+            {"data": {"Guild": None}},
+            guild(),
+            {"errors": [{"message": "not available"}], **guild(member())},
+            guild(member(level=True)),
+            guild(member(level=0)),
+            guild(member(level=1001), max_level=2000),
+            guild(member(level=61), max_level=60),
+            guild(member(surname="")),
+            guild(member(isOutdated="false")),
+            {"data": {"Guild": {"roster": [{"character": None}]}}},
+        ]
+        for payload in invalid:
+            with self.subTest(payload=payload):
+                with self.assertRaises((ValueError, server.LevelSourceError)):
+                    server.parse_blizzard_guild(payload)
+
+    def test_wowhead_source_timestamp_is_distinct_from_check_time(self):
+        character = member()
+        result = server.parse_wowhead_result(found(character), character, NOW)
+        self.assertEqual(result["status"], "match")
+        self.assertEqual(timestamp(result["checkedAt"]), NOW)
+        self.assertEqual(timestamp(result["sourceUpdatedAt"]), 1795821682)
+        self.assertNotEqual(result["checkedAt"], result["sourceUpdatedAt"])
+
+    def test_wowhead_rejects_wrong_name_surname_region_and_environment(self):
+        character = member("Styæ", "Venenum", 38)
+        cases = []
+        bad = found(character)
+        bad["character"]["name"] = "Styae"
+        cases.append(bad)
+        bad = found(character)
+        bad["character"]["armory"]["surname"] = "Toxic"
+        cases.append(bad)
+        bad = found(character)
+        bad["character"]["armory"]["region"] = "us"
+        cases.append(bad)
+        bad = found(character)
+        bad["character"]["dataEnv"] = 1
+        cases.append(bad)
+        bad = found(character)
+        bad["character"]["level"] = True
+        cases.append(bad)
+        for payload in cases:
+            with self.subTest(payload=payload):
+                result = server.parse_wowhead_result(payload, character, NOW)
+                self.assertEqual(result["status"], "unavailable")
+                self.assertIsNone(result["level"])
+
+    def test_wowhead_accepts_equivalent_nfc_without_removing_accents(self):
+        character = member("Baggl", "Bärenherz", 41)
+        payload = found(character)
+        payload["character"]["armory"]["surname"] = "Ba\u0308renherz"
+        result = server.parse_wowhead_result(payload, character, NOW)
+        self.assertEqual(result["status"], "match")
+
+    def test_wowhead_float_environment_is_an_identity_mismatch(self):
+        character = member()
+        payload = found(character)
+        payload["character"]["dataEnv"] = 16.0
+        result = server.parse_wowhead_result(payload, character, NOW)
+        self.assertEqual(result["status"], "unavailable")
+        self.assertEqual(result["reason"], "identity_mismatch")
+        self.assertIsNone(result["level"])
+
+    def test_wowhead_invalid_source_epoch_uses_valid_fallback_or_none(self):
+        character = member()
+        for invalid_epoch in (0, -1):
+            with self.subTest(epoch=invalid_epoch):
+                payload = found(character)
+                payload["character"]["armory"]["lastModified"] = invalid_epoch
+                result = server.parse_wowhead_result(payload, character, NOW)
+                self.assertEqual(timestamp(result["sourceUpdatedAt"]), 1795821682)
+                payload["character"]["timestamp"] = invalid_epoch
+                result = server.parse_wowhead_result(payload, character, NOW)
+                self.assertIsNone(result["sourceUpdatedAt"])
+
+    def test_wowhead_non_found_statuses_never_produce_a_level(self):
+        for status in ("notFound", "invalid", "unavailable"):
+            with self.subTest(status=status):
+                result = server.parse_wowhead_result({"status": status}, member(), NOW)
+                self.assertEqual(result["status"], "unavailable")
+                self.assertIsNone(result["level"])
+
+    def test_json_throttled_stops_batch(self):
+        with self.assertRaises(server.LevelSourceError) as caught:
+            server.parse_wowhead_result({"status": "throttled"}, member(), NOW)
+        self.assertTrue(caught.exception.stop_batch)
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=2)

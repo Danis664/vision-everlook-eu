@@ -158,5 +158,51 @@
     "url_rule": "NFC, lowercase, whitespace to hyphen, encodeURIComponent; preserve accents; remove only trailing roster parenthetical annotations",
     "legacy_matches": 37,
     "legacy_match_rule": "Exact case-insensitive first name, exactly one match in the observed guild directory. Full roster names take precedence; no fuzzy matching. Missing or ambiguous names link to guild."
+  },
+  "levels": {
+    "checked_on": "2026-11-28",
+    "guild_url": "https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/guild/vision",
+    "guild_query_url": "https://worldofwarcraft.blizzard.com/de-de/graphql",
+    "observed_guild_members": 87,
+    "roster_members": 109,
+    "exact_full_name_matches": 48,
+    "unmatched_roster_names": 61,
+    "wowhead_lookup_url": "https://www.wowhead.com/forever/saved-characters/lookup",
+    "wowhead_lookup_source": "https://wow.zamimg.com/js/react/9697.55e0f528.js",
+    "wowhead_import_documentation": "https://www.wowhead.com/latest-dev-updates/ArtemisGrimm",
+    "wowhead_import_documentation_entry": "2026-11-19",
+    "level_icon": "https://wow.zamimg.com/images/wow/icons/small/achievement_level_60.jpg",
+    "matching": "Only exact NFC-normalized full name including surname; trailing roster notes excluded from lookup. No first-name or fuzzy matching.",
+    "source_note": "Blizzard level is authoritative. Wowhead also imports Blizzard Armory data and supplies a comparison, not an independent in-game observation.",
+    "source_smoke": [
+      {
+        "character": "Zuku Vision",
+        "blizzard_level": 60,
+        "wowhead_status": "found",
+        "wowhead_level": 60
+      },
+      {
+        "character": "Xano Veyr",
+        "blizzard_level": 38,
+        "wowhead_status": "notFound",
+        "wowhead_level": null
+      }
+    ],
+    "compatibility": "Public website endpoints observed on the checked date, not a guaranteed documented third-party API. Schema/hash failures retain a labelled stale cache temporarily.",
+    "release_status": "prepared_not_deployed",
+    "backend_write_block": "SentinelX file_ops.paths: server.py has no rw grant; dry-run returned path_not_allowed",
+    "refresh_seconds": 900,
+    "browser_poll_seconds": 60,
+    "max_confirmed_age_seconds": 86400,
+    "wowhead_headers": {
+      "User-Agent": "VisionGuildRoster/1.0 (+https://vision-eu.de)",
+      "Origin": "https://vision-eu.de",
+      "Content-Type": "application/json"
+    },
+    "wowhead_production_header_probe": "HTTP 200, found Zuku Vision, level 60",
+    "candidate_sha256": {
+      "index.html": "b7806465e442fadbcc16ca17b7cfbc5814632cde8418b5bd8e38c18fb02d07ee",
+      "server.py": "288c749bdfafcde2881c6842a4c7a7e30407a69c06f0056ec1c1c5284addf0d7"
+    }
   }
 }
