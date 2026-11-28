@@ -1,0 +1,524 @@
+{
+  "credit": "Original World of Warcraft artwork © Blizzard Entertainment.",
+  "upstream": "https://www.openmap.world/dungeons/",
+  "client": "WoW Forever (wowf) local CASC",
+  "clientFileLookup": "https://forever.rexas.tools/api/file/{id}/raw?b=wowf",
+  "tileIndex": "https://github.com/openmap-world/openmap/blob/main/OpenMap/Data/DungeonMaps.lua",
+  "frame": "Row-major 4x3 grid of 256px tiles, cropped to the top-left 1002x668 frame.",
+  "controlComparison": {
+    "291": {
+      "meanAbsoluteRGBDifference": 3.51282,
+      "maxRGBDifference": 79
+    },
+    "310": {
+      "meanAbsoluteRGBDifference": 3.58534,
+      "maxRGBDifference": 79
+    }
+  },
+  "floors": {
+    "219": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/219.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "c6d5f623f0d6b9f5497c65736b8afc7e98c6277307f40666097d0d492e089beb",
+      "bytes": 143024
+    },
+    "220": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/220.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "94923961287b334d3c96374eb1621db1de3515080ff74d28d75c5f3acfc62dc2",
+      "bytes": 95344
+    },
+    "221": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/221.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "ffcea16f279c1c23c7d781db768d9b82d15ff0b3d12aecc947d318c2bd1b125c",
+      "bytes": 103440
+    },
+    "222": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/222.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "92c8b7f0b9fc7dc14a0502e3f43adceb1bae23a0149194be0ce72dc857b7d45a",
+      "bytes": 98628
+    },
+    "223": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/223.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "6c3934f710d3e9399ab311809cf67fbf838f0a1f2ecf4fcad1b3b3abfbc8035a",
+      "bytes": 89468
+    },
+    "225": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/225.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "ff7a9fcb5cc3b921c3cb8e0b7e2f6b61e4434cbb414b1bc263145db1bb587550",
+      "bytes": 94402
+    },
+    "226": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/226.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "35443c5490f79193696d79a84bbc2f1e20908fe030f99dca8ee2c5411a0ae940",
+      "bytes": 93674
+    },
+    "227": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/227.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "df684e5f75276cda24d05c8e1e27102ae3d38aea7db856eeccb0008ebddc4c6d",
+      "bytes": 98050
+    },
+    "228": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/228.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "423b84681aad65d35aa963c0bd96ec8a2be13c0fdb3da8c461a387fbe25a7465",
+      "bytes": 94112
+    },
+    "229": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/229.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "68b4c44022b000ed8ac10af5abc7328b132d4ddb0d5e9dc353f9e7e8ad4b5ea0",
+      "bytes": 100138
+    },
+    "230": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/230.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "40bf41ae191164798430f54e283e73fa0a7c30ecb0c29fd9bc5e285ba40b09c7",
+      "bytes": 100586
+    },
+    "231": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/231.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "a75ed62ef506a2a49c8cd7896b71285dc9e12a910b579b8989064be274cc3636",
+      "bytes": 97286
+    },
+    "235": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/235.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "ec0489bdcf701c70c6794447e039019ade3bb0239ef0f70da2993582292ad54c",
+      "bytes": 101148
+    },
+    "236": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/236.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "7588f072e81f9aab91f8a66c0d4331d34aa0db7abfd235bdecb7e2804a4ad39f",
+      "bytes": 91858
+    },
+    "237": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/237.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "320d5a6a3ec17ece3aba3dc5e02702146815bf01cbea1455bc5f5f66021d7b26",
+      "bytes": 91060
+    },
+    "238": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/238.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "f21a53758f54abd95093223e63143d081a8edd629fd68022ec87964945af21d9",
+      "bytes": 89870
+    },
+    "239": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/239.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "64340decf0fe5a93c5d3c5f8614516d65e111f685abde2e0a101d55d9a851a30",
+      "bytes": 91532
+    },
+    "240": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/240.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "6352fb2f0d40bed15bc7b5ff73ffc65931de75bee8ef9ccbfd7f8b4105e2874c",
+      "bytes": 96408
+    },
+    "242": {
+      "source": "Blizzard client BLP tiles",
+      "name": "Detention Block",
+      "fileDataIds": [
+        447638,
+        447642,
+        447643,
+        447644,
+        447645,
+        447646,
+        447647,
+        447648,
+        447649,
+        447639,
+        447640,
+        447641
+      ],
+      "width": 1002,
+      "height": 668,
+      "sha256": "6dba24c704cf31d0e8dfadf06183ee76e699a4537c697edd03ef3f1c88b04b85",
+      "bytes": 195808,
+      "meanRGBCompressionDelta": 2.3014
+    },
+    "243": {
+      "source": "Blizzard client BLP tiles",
+      "name": "Shadowforge City",
+      "fileDataIds": [
+        447650,
+        447654,
+        447655,
+        447656,
+        447657,
+        447658,
+        447659,
+        447660,
+        447661,
+        447651,
+        447652,
+        447653
+      ],
+      "width": 1002,
+      "height": 668,
+      "sha256": "3dcbeb72a4564a92996306ba779ed25be0400c88c3506f7bf4f40a8fd0a44c95",
+      "bytes": 204638,
+      "meanRGBCompressionDelta": 2.4098
+    },
+    "250": {
+      "source": "Blizzard client BLP tiles",
+      "name": "Tazz'Alor",
+      "fileDataIds": [
+        447662,
+        447666,
+        447667,
+        447668,
+        447669,
+        447670,
+        447671,
+        447672,
+        447673,
+        447663,
+        447664,
+        447665
+      ],
+      "width": 1002,
+      "height": 668,
+      "sha256": "ab446bef02321ee442f87332bf0636c3c4f6f36d222438eac84151c6b7c7a8b2",
+      "bytes": 186338,
+      "meanRGBCompressionDelta": 2.2049
+    },
+    "251": {
+      "source": "Blizzard client BLP tiles",
+      "name": "Skitterweb Tunnels",
+      "fileDataIds": [
+        447674,
+        447678,
+        447679,
+        447680,
+        447681,
+        447682,
+        447683,
+        447684,
+        447685,
+        447675,
+        447676,
+        447677
+      ],
+      "width": 1002,
+      "height": 668,
+      "sha256": "c6f212a756ee781fd07d5e15add07e3e52d9a3a7480e797258384f439949d9c0",
+      "bytes": 186346,
+      "meanRGBCompressionDelta": 2.1752
+    },
+    "252": {
+      "source": "Blizzard client BLP tiles",
+      "name": "Hordemar City",
+      "fileDataIds": [
+        447686,
+        447690,
+        447691,
+        447692,
+        447693,
+        447694,
+        447695,
+        447696,
+        447697,
+        447687,
+        447688,
+        447689
+      ],
+      "width": 1002,
+      "height": 668,
+      "sha256": "330088b2be401de00e16510f2f5274cd02fe269aa903127de22e58edc100d77b",
+      "bytes": 185778,
+      "meanRGBCompressionDelta": 2.1753
+    },
+    "253": {
+      "source": "Blizzard client BLP tiles",
+      "name": "Hall of Blackhand",
+      "fileDataIds": [
+        447698,
+        447702,
+        447703,
+        447704,
+        447705,
+        447706,
+        447707,
+        447708,
+        447709,
+        447699,
+        447700,
+        447701
+      ],
+      "width": 1002,
+      "height": 668,
+      "sha256": "ff7dd089bf19f62507451baa4b54fdce5040ae806624969e0d24752709c58418",
+      "bytes": 188318,
+      "meanRGBCompressionDelta": 2.1946
+    },
+    "254": {
+      "source": "Blizzard client BLP tiles",
+      "name": "Halycon's Lair",
+      "fileDataIds": [
+        447710,
+        447714,
+        447715,
+        447716,
+        447717,
+        447718,
+        447719,
+        447720,
+        447721,
+        447711,
+        447712,
+        447713
+      ],
+      "width": 1002,
+      "height": 668,
+      "sha256": "f4927515fef5c5d4f4b3faf7bf51badadef4b9e727b4aafb9764db526726216e",
+      "bytes": 188658,
+      "meanRGBCompressionDelta": 2.2134
+    },
+    "255": {
+      "source": "Blizzard client BLP tiles",
+      "name": "Chamber of Battle",
+      "fileDataIds": [
+        447722,
+        447726,
+        447727,
+        447728,
+        447729,
+        447730,
+        447731,
+        447732,
+        447733,
+        447723,
+        447724,
+        447725
+      ],
+      "width": 1002,
+      "height": 668,
+      "sha256": "9a46502505977de72b10f6139e0f6d641ba48407302a7c85b65d3d7d5a2e7a85",
+      "bytes": 186444,
+      "meanRGBCompressionDelta": 2.1903
+    },
+    "281": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/281.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "5f12d583d41ae2b43edfcafa5488745719225f8aaaaefbd2193a06fb5c71da2d",
+      "bytes": 108346
+    },
+    "291": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/291.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "40cff860e126da937fa99732cdc6dea52f42f41481a1fcb8a30137ed63a6f980",
+      "bytes": 96288
+    },
+    "292": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/292.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "f06b028cfcce21f9d1f00bca7688ffe9db1058c4ab616acd643599e93dc9614c",
+      "bytes": 100666
+    },
+    "300": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/300.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "8ebbb2afdf9da2bd33174b658a309221c3b6f296ecece44fd2c2f4020f4c2137",
+      "bytes": 99306
+    },
+    "301": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/301.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "b8a0feea0a7fa98d57ccd0dc0be885305a9bc319fc16fedbca8f015e86ba271e",
+      "bytes": 95158
+    },
+    "302": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/302.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "363ff3154d0110a614667ad5d056174b0bd71b6e7060109cd011fc66562c3f16",
+      "bytes": 103252
+    },
+    "303": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/303.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "50b1e7ad3f9d4c71d200b1889a6725b393b63315472861afc86e2fc097ec170e",
+      "bytes": 102876
+    },
+    "304": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/304.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "38b75a3c330f2e4fe8a1ca30440ce0991b21b2d4780483614e1bd4d9d52e817f",
+      "bytes": 103296
+    },
+    "305": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/305.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "c275a0bfbddc9748d6e72d66e98663e02977d938afdbae8c1ec8bef39e520d81",
+      "bytes": 106348
+    },
+    "306": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/306.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "473d1cfa96610cc98557cafdbe9364b8821f2b7812a7565f8214ec5e5921ab59",
+      "bytes": 97580
+    },
+    "307": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/307.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "b56f2d14ef93371ccc974671591995d3c058643ac5582fb35705d37ec8735169",
+      "bytes": 102580
+    },
+    "308": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/308.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "0f520f92b38779c3af07e7d88aa7641eed6f8c9627bda3ec1aaf1cd02865e9d0",
+      "bytes": 96990
+    },
+    "309": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/309.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "5cba71301c52f586d308b180fc3e65153e2c7e232a3aa5d75a5885b6b2406435",
+      "bytes": 105942
+    },
+    "310": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/310.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "707ceac9c4064bf41048f9045da31e30b07dd1b24a659ad3a33df003e570e117",
+      "bytes": 101872
+    },
+    "311": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/311.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "4c51585b5a7a841e601022fca7216b812e3d17c219dd48597e1235f21d5490c7",
+      "bytes": 96656
+    },
+    "312": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/312.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "9df9e0674a81637653d47d3c4ec90c1f9885396bf9f95700aa85e4da43e7c63c",
+      "bytes": 93488
+    },
+    "313": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/313.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "f08d0aad03dc2b5f09be7b45357ac4bf017d4ca61f33f3acc1d562674828a684",
+      "bytes": 96092
+    },
+    "314": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/314.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "c4634f685d3e5fcfe52c1f9e7a03f23ce0c87e16ea12b6ca4343310f0448006b",
+      "bytes": 97210
+    },
+    "315": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/315.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "d5b45c83d9c62144eb09707f32c0f236917d46f2568904c4e1ff570d4603adf1",
+      "bytes": 98872
+    },
+    "316": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/316.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "85a8ec43e848b37917ef5c5fef0f3b5419565532c100188a22b48ad9d1ffa31d",
+      "bytes": 98702
+    },
+    "317": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/317.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "15858dca77b01fb82d26c80c82faae1e79509e9b50dbc1b30d16d221ac6c2015",
+      "bytes": 103316
+    },
+    "318": {
+      "source": "cached OpenMap raster",
+      "url": "https://www.openmap.world/dungeons/318.webp",
+      "width": 1002,
+      "height": 668,
+      "sha256": "a90eee5bd82c7c080f7c33be13a39c4346bbcfe7a5c03f1d0c9a63d48110892b",
+      "bytes": 107958
+    }
+  }
+}
