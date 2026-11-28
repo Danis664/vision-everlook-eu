@@ -3515,7 +3515,7 @@ document.addEventListener('click',async event=>{
   }
 });
 function scrollToPageStart(){
-  if(state.page==='dungeons')document.getElementById('dungeon-navigator')?.scrollIntoView({block:'start'});
+  if(state.page==='dungeons')document.getElementById('dungeon-navigator')?.scrollIntoView({block:'start',behavior:'instant'});
   else window.scrollTo({top:0});
 }
 window.addEventListener('hashchange',()=>{state.page=pageName();render();scrollToPageStart();});
@@ -4272,7 +4272,7 @@ const dungeonNavigator = (() => {
     const scale=Math.min(maxZoom(),camera.min*6);
     const x=points.map(point=>point.at[0]/100),y=points.map(point=>point.at[1]/100);
     moveCamera({scale,x:(.5-(Math.min(...x)+Math.max(...x))/2)*width*scale,y:(.5-(Math.min(...y)+Math.max(...y))/2)*height*scale});
-    viewport.focus({preventScroll:true});viewport.scrollIntoView({block:'nearest'});
+    viewport.focus({preventScroll:true});viewport.scrollIntoView({block:'nearest',behavior:'instant'});
   }
   function maxZoom(){return activeWorld()?24:5;}
   function clampPose(pose){
@@ -4396,7 +4396,7 @@ const dungeonNavigator = (() => {
     host.addEventListener('click',event=>{
       const button=event.target.closest('button'); if(!button)return;
       const {dnPick,dnRegion,dnTab,dnPin,dnZoom,dnMode,dnBoss,dnFaction,dnLevel,dnFloorDirection,dnMob}=button.dataset;
-      if (dnPick) {pick(dnPick);viewport.focus({preventScroll:true});if(matchMedia('(max-width:720px)').matches&&!cluster.contains(button))viewport.scrollIntoView({block:'nearest'});}
+      if (dnPick) {pick(dnPick);viewport.focus({preventScroll:true});if(matchMedia('(max-width:720px)').matches&&!cluster.contains(button))viewport.scrollIntoView({block:'nearest',behavior:'instant'});}
       else if (dnRegion) switchRegion(dnRegion);
       else if(button.dataset.dnOpenZone){switchRegion(button.dataset.dnOpenZone);viewport.focus({preventScroll:true});}
       else if(button.hasAttribute('data-dn-fit-portals')){resetCamera();viewport.focus({preventScroll:true});}
@@ -4458,7 +4458,7 @@ const dungeonNavigator = (() => {
     }
     let wheelDelta=0,wheelPoint=[0,0];
     viewport.addEventListener('wheel',event=>{
-      if(scene.hidden||event.target.closest('.dn-cluster,.dn-floorPicker')||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY)return;
+      if(scene.hidden||event.target.closest('.dn-cluster')||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY)return;
       const scale=camera.scale;
       if((event.deltaY>0&&scale<=camera.min+.001)||(event.deltaY<0&&scale>=maxZoom()-.001))return;
       event.preventDefault();
