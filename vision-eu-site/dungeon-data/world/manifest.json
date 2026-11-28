@@ -1,0 +1,910 @@
+{
+  "build": "1.60.1.71139",
+  "maps": {
+    "947": {
+      "filename": "947-azeroth.webp",
+      "name": "Azeroth",
+      "width": 1002,
+      "height": 668,
+      "uiMapId": 947,
+      "parentUiMapId": 0,
+      "uiMapArtId": 2141,
+      "baseTiles": [
+        {
+          "fileDataId": 8025428,
+          "column": 0,
+          "row": 0
+        },
+        {
+          "fileDataId": 8025432,
+          "column": 1,
+          "row": 0
+        },
+        {
+          "fileDataId": 8025433,
+          "column": 2,
+          "row": 0
+        },
+        {
+          "fileDataId": 8025434,
+          "column": 3,
+          "row": 0
+        },
+        {
+          "fileDataId": 8025435,
+          "column": 0,
+          "row": 1
+        },
+        {
+          "fileDataId": 8025436,
+          "column": 1,
+          "row": 1
+        },
+        {
+          "fileDataId": 8025437,
+          "column": 2,
+          "row": 1
+        },
+        {
+          "fileDataId": 8025438,
+          "column": 3,
+          "row": 1
+        },
+        {
+          "fileDataId": 8025439,
+          "column": 0,
+          "row": 2
+        },
+        {
+          "fileDataId": 8025429,
+          "column": 1,
+          "row": 2
+        },
+        {
+          "fileDataId": 8025430,
+          "column": 2,
+          "row": 2
+        },
+        {
+          "fileDataId": 8025431,
+          "column": 3,
+          "row": 2
+        }
+      ],
+      "overlayCount": 0,
+      "overlayTextureCount": 0,
+      "projection": [
+        {
+          "worldMapId": 0,
+          "areaId": 0,
+          "order": 1,
+          "uvMin": [
+            0.5505,
+            0.0994
+          ],
+          "uvMax": [
+            0.8966,
+            0.8691
+          ],
+          "worldMinNorthWest": [
+            -16000.0,
+            -7466.700195
+          ],
+          "worldMaxNorthWest": [
+            6933.299805,
+            8000.0
+          ]
+        },
+        {
+          "worldMapId": 1,
+          "areaId": 0,
+          "order": 0,
+          "uvMin": [
+            0.0399,
+            0.0855
+          ],
+          "uvMax": [
+            0.4083,
+            0.9234
+          ],
+          "worldMinNorthWest": [
+            -12800.0,
+            -9600.0
+          ],
+          "worldMaxNorthWest": [
+            12266.700195,
+            6933.299805
+          ]
+        }
+      ],
+      "sha256": "9dee6474e017b5618c5dbd6a26ebb3c54c9ef9972942ca8a4bc6fcd03211ac52",
+      "bytes": 286572,
+      "sourceCompositeSha256": "9dee6474e017b5618c5dbd6a26ebb3c54c9ef9972942ca8a4bc6fcd03211ac52"
+    },
+    "1414": {
+      "filename": "1414-kalimdor.webp",
+      "name": "Kalimdor",
+      "width": 1002,
+      "height": 668,
+      "uiMapId": 1414,
+      "parentUiMapId": 947,
+      "uiMapArtId": 2142,
+      "baseTiles": [
+        {
+          "fileDataId": 8025526,
+          "column": 0,
+          "row": 0
+        },
+        {
+          "fileDataId": 8025566,
+          "column": 1,
+          "row": 0
+        },
+        {
+          "fileDataId": 8025567,
+          "column": 2,
+          "row": 0
+        },
+        {
+          "fileDataId": 8025572,
+          "column": 3,
+          "row": 0
+        },
+        {
+          "fileDataId": 8025573,
+          "column": 0,
+          "row": 1
+        },
+        {
+          "fileDataId": 8025574,
+          "column": 1,
+          "row": 1
+        },
+        {
+          "fileDataId": 8025575,
+          "column": 2,
+          "row": 1
+        },
+        {
+          "fileDataId": 8025576,
+          "column": 3,
+          "row": 1
+        },
+        {
+          "fileDataId": 8025577,
+          "column": 0,
+          "row": 2
+        },
+        {
+          "fileDataId": 8025527,
+          "column": 1,
+          "row": 2
+        },
+        {
+          "fileDataId": 8025548,
+          "column": 2,
+          "row": 2
+        },
+        {
+          "fileDataId": 8025561,
+          "column": 3,
+          "row": 2
+        }
+      ],
+      "overlayCount": 0,
+      "overlayTextureCount": 0,
+      "projection": [
+        {
+          "worldMapId": 1,
+          "areaId": 0,
+          "order": 0,
+          "uvMin": [
+            0.0,
+            0.0
+          ],
+          "uvMax": [
+            1.0,
+            1.0
+          ],
+          "worldMinNorthWest": [
+            -11733.299805,
+            -19733.210938
+          ],
+          "worldMaxNorthWest": [
+            12799.900391,
+            17066.599609
+          ]
+        }
+      ],
+      "sha256": "55f79114874c3b77588d6c41b74c60dbb0e1c2d886e45bd5a825e59345f487a1",
+      "bytes": 281326,
+      "sourceCompositeSha256": "55f79114874c3b77588d6c41b74c60dbb0e1c2d886e45bd5a825e59345f487a1"
+    },
+    "1415": {
+      "filename": "1415-eastern-kingdoms.webp",
+      "name": "Eastern Kingdoms",
+      "width": 1002,
+      "height": 668,
+      "uiMapId": 1415,
+      "parentUiMapId": 947,
+      "uiMapArtId": 2140,
+      "baseTiles": [
+        {
+          "fileDataId": 8023297,
+          "column": 0,
+          "row": 0
+        },
+        {
+          "fileDataId": 8023301,
+          "column": 1,
+          "row": 0
+        },
+        {
+          "fileDataId": 8023302,
+          "column": 2,
+          "row": 0
+        },
+        {
+          "fileDataId": 8023303,
+          "column": 3,
+          "row": 0
+        },
+        {
+          "fileDataId": 8023304,
+          "column": 0,
+          "row": 1
+        },
+        {
+          "fileDataId": 8023305,
+          "column": 1,
+          "row": 1
+        },
+        {
+          "fileDataId": 8023306,
+          "column": 2,
+          "row": 1
+        },
+        {
+          "fileDataId": 8023307,
+          "column": 3,
+          "row": 1
+        },
+        {
+          "fileDataId": 8023308,
+          "column": 0,
+          "row": 2
+        },
+        {
+          "fileDataId": 8023298,
+          "column": 1,
+          "row": 2
+        },
+        {
+          "fileDataId": 8023299,
+          "column": 2,
+          "row": 2
+        },
+        {
+          "fileDataId": 8023300,
+          "column": 3,
+          "row": 2
+        }
+      ],
+      "overlayCount": 0,
+      "overlayTextureCount": 0,
+      "projection": [
+        {
+          "worldMapId": 0,
+          "areaId": 0,
+          "order": 0,
+          "uvMin": [
+            0.0,
+            0.0
+          ],
+          "uvMax": [
+            1.0,
+            1.0
+          ],
+          "worldMinNorthWest": [
+            -16000.0,
+            -19199.900391
+          ],
+          "worldMaxNorthWest": [
+            7466.600098,
+            16000.0
+          ]
+        }
+      ],
+      "sha256": "6499067660a4ba151795d49a893df74e5a0743d25160d13c9ca8c60e6b047312",
+      "bytes": 279298,
+      "sourceCompositeSha256": "6499067660a4ba151795d49a893df74e5a0743d25160d13c9ca8c60e6b047312"
+    },
+    "2482": {
+      "filename": "2482-mount-hyjal.webp",
+      "name": "Mount Hyjal",
+      "width": 1002,
+      "height": 668,
+      "uiMapId": 2482,
+      "parentUiMapId": 1414,
+      "uiMapArtId": 1997,
+      "baseTiles": [
+        {
+          "fileDataId": 364696,
+          "column": 0,
+          "row": 0
+        },
+        {
+          "fileDataId": 364700,
+          "column": 1,
+          "row": 0
+        },
+        {
+          "fileDataId": 364701,
+          "column": 2,
+          "row": 0
+        },
+        {
+          "fileDataId": 364702,
+          "column": 3,
+          "row": 0
+        },
+        {
+          "fileDataId": 364703,
+          "column": 0,
+          "row": 1
+        },
+        {
+          "fileDataId": 364704,
+          "column": 1,
+          "row": 1
+        },
+        {
+          "fileDataId": 364705,
+          "column": 2,
+          "row": 1
+        },
+        {
+          "fileDataId": 364706,
+          "column": 3,
+          "row": 1
+        },
+        {
+          "fileDataId": 364707,
+          "column": 0,
+          "row": 2
+        },
+        {
+          "fileDataId": 364697,
+          "column": 1,
+          "row": 2
+        },
+        {
+          "fileDataId": 364698,
+          "column": 2,
+          "row": 2
+        },
+        {
+          "fileDataId": 364699,
+          "column": 3,
+          "row": 2
+        }
+      ],
+      "overlayCount": 9,
+      "overlayTextureCount": 30,
+      "projection": [
+        {
+          "worldMapId": 1,
+          "areaId": 616,
+          "order": 0,
+          "uvMin": [
+            0.0,
+            0.0
+          ],
+          "uvMax": [
+            1.0,
+            1.0
+          ],
+          "worldMinNorthWest": [
+            3989.583008,
+            -4395.833984
+          ],
+          "worldMaxNorthWest": [
+            6304.166016,
+            -922.916016
+          ]
+        }
+      ],
+      "sha256": "a568d6429fc6a38038bb3d07d622dfd38b1ef2f3d1a8f28d76dcf280fb6fd880",
+      "bytes": 266478,
+      "sourceCompositeSha256": "a568d6429fc6a38038bb3d07d622dfd38b1ef2f3d1a8f28d76dcf280fb6fd880"
+    },
+    "2521": {
+      "filename": "2521-zephras-isle.webp",
+      "name": "Zephras Isle",
+      "width": 1002,
+      "height": 668,
+      "uiMapId": 2521,
+      "parentUiMapId": 947,
+      "uiMapArtId": 2031,
+      "baseTiles": [
+        {
+          "fileDataId": 7317231,
+          "column": 0,
+          "row": 0
+        },
+        {
+          "fileDataId": 7317235,
+          "column": 1,
+          "row": 0
+        },
+        {
+          "fileDataId": 7317236,
+          "column": 2,
+          "row": 0
+        },
+        {
+          "fileDataId": 7317237,
+          "column": 3,
+          "row": 0
+        },
+        {
+          "fileDataId": 7317238,
+          "column": 0,
+          "row": 1
+        },
+        {
+          "fileDataId": 7317239,
+          "column": 1,
+          "row": 1
+        },
+        {
+          "fileDataId": 7317240,
+          "column": 2,
+          "row": 1
+        },
+        {
+          "fileDataId": 7317241,
+          "column": 3,
+          "row": 1
+        },
+        {
+          "fileDataId": 7317242,
+          "column": 0,
+          "row": 2
+        },
+        {
+          "fileDataId": 7317232,
+          "column": 1,
+          "row": 2
+        },
+        {
+          "fileDataId": 7317233,
+          "column": 2,
+          "row": 2
+        },
+        {
+          "fileDataId": 7317234,
+          "column": 3,
+          "row": 2
+        }
+      ],
+      "overlayCount": 20,
+      "overlayTextureCount": 27,
+      "projection": [
+        {
+          "worldMapId": 2991,
+          "areaId": 16593,
+          "order": 0,
+          "uvMin": [
+            0.0,
+            0.0
+          ],
+          "uvMax": [
+            1.0,
+            1.0
+          ],
+          "worldMinNorthWest": [
+            1247.916992,
+            -1331.25
+          ],
+          "worldMaxNorthWest": [
+            4956.25,
+            4231.25
+          ]
+        }
+      ],
+      "sha256": "4595ef936aa19be458bdbe816546af131ef0abeb846e9d7a965a5bde7238f729",
+      "bytes": 267344,
+      "sourceCompositeSha256": "4595ef936aa19be458bdbe816546af131ef0abeb846e9d7a965a5bde7238f729"
+    },
+    "2524": {
+      "filename": "2524-darkspear-islands.webp",
+      "name": "Darkspear Islands",
+      "width": 1002,
+      "height": 668,
+      "uiMapId": 2524,
+      "parentUiMapId": 1414,
+      "uiMapArtId": 2034,
+      "baseTiles": [
+        {
+          "fileDataId": 7745821,
+          "column": 0,
+          "row": 0
+        },
+        {
+          "fileDataId": 7745825,
+          "column": 1,
+          "row": 0
+        },
+        {
+          "fileDataId": 7745826,
+          "column": 2,
+          "row": 0
+        },
+        {
+          "fileDataId": 7745827,
+          "column": 3,
+          "row": 0
+        },
+        {
+          "fileDataId": 7745828,
+          "column": 0,
+          "row": 1
+        },
+        {
+          "fileDataId": 7745829,
+          "column": 1,
+          "row": 1
+        },
+        {
+          "fileDataId": 7745830,
+          "column": 2,
+          "row": 1
+        },
+        {
+          "fileDataId": 7745831,
+          "column": 3,
+          "row": 1
+        },
+        {
+          "fileDataId": 7745832,
+          "column": 0,
+          "row": 2
+        },
+        {
+          "fileDataId": 7745822,
+          "column": 1,
+          "row": 2
+        },
+        {
+          "fileDataId": 7745823,
+          "column": 2,
+          "row": 2
+        },
+        {
+          "fileDataId": 7745824,
+          "column": 3,
+          "row": 2
+        }
+      ],
+      "overlayCount": 0,
+      "overlayTextureCount": 0,
+      "projection": [
+        {
+          "worldMapId": 2997,
+          "areaId": 16606,
+          "order": 0,
+          "uvMin": [
+            0.0,
+            0.0
+          ],
+          "uvMax": [
+            1.0,
+            1.0
+          ],
+          "worldMinNorthWest": [
+            -835.416016,
+            993.75
+          ],
+          "worldMaxNorthWest": [
+            447.916016,
+            2918.75
+          ]
+        }
+      ],
+      "sha256": "d671acc0417ec29d21331c9c1be63b0d27b6218ebe309a7bcb308d737af27aec",
+      "bytes": 256842,
+      "sourceCompositeSha256": "d671acc0417ec29d21331c9c1be63b0d27b6218ebe309a7bcb308d737af27aec"
+    },
+    "2548": {
+      "filename": "2548-riverglades.webp",
+      "name": "Riverglades",
+      "width": 1002,
+      "height": 668,
+      "uiMapId": 2548,
+      "parentUiMapId": 1415,
+      "uiMapArtId": 2054,
+      "baseTiles": [
+        {
+          "fileDataId": 7429664,
+          "column": 0,
+          "row": 0
+        },
+        {
+          "fileDataId": 7429732,
+          "column": 1,
+          "row": 0
+        },
+        {
+          "fileDataId": 7429743,
+          "column": 2,
+          "row": 0
+        },
+        {
+          "fileDataId": 7429754,
+          "column": 3,
+          "row": 0
+        },
+        {
+          "fileDataId": 7429765,
+          "column": 0,
+          "row": 1
+        },
+        {
+          "fileDataId": 7429776,
+          "column": 1,
+          "row": 1
+        },
+        {
+          "fileDataId": 7429787,
+          "column": 2,
+          "row": 1
+        },
+        {
+          "fileDataId": 7429798,
+          "column": 3,
+          "row": 1
+        },
+        {
+          "fileDataId": 7429809,
+          "column": 0,
+          "row": 2
+        },
+        {
+          "fileDataId": 7429665,
+          "column": 1,
+          "row": 2
+        },
+        {
+          "fileDataId": 7429676,
+          "column": 2,
+          "row": 2
+        },
+        {
+          "fileDataId": 7429693,
+          "column": 3,
+          "row": 2
+        }
+      ],
+      "overlayCount": 14,
+      "overlayTextureCount": 35,
+      "projection": [
+        {
+          "worldMapId": 0,
+          "areaId": 16591,
+          "order": 0,
+          "uvMin": [
+            0.0,
+            0.0
+          ],
+          "uvMax": [
+            1.0,
+            1.0
+          ],
+          "worldMinNorthWest": [
+            -9700.0,
+            -6741.666016
+          ],
+          "worldMaxNorthWest": [
+            -6466.666016,
+            -1891.666016
+          ]
+        }
+      ],
+      "sha256": "7c53c8e11079313472f17b525679338894383ca4cc7e9cb5c9b56cba4d0aa51d",
+      "bytes": 261540,
+      "sourceCompositeSha256": "7c53c8e11079313472f17b525679338894383ca4cc7e9cb5c9b56cba4d0aa51d"
+    },
+    "2652": {
+      "filename": "2652-shendralas.webp",
+      "name": "Shen'dralas",
+      "width": 1002,
+      "height": 668,
+      "uiMapId": 2652,
+      "parentUiMapId": 1414,
+      "uiMapArtId": 2132,
+      "baseTiles": [
+        {
+          "fileDataId": 7965898,
+          "column": 0,
+          "row": 0
+        },
+        {
+          "fileDataId": 7965902,
+          "column": 1,
+          "row": 0
+        },
+        {
+          "fileDataId": 7965903,
+          "column": 2,
+          "row": 0
+        },
+        {
+          "fileDataId": 7965904,
+          "column": 3,
+          "row": 0
+        },
+        {
+          "fileDataId": 7965905,
+          "column": 0,
+          "row": 1
+        },
+        {
+          "fileDataId": 7965906,
+          "column": 1,
+          "row": 1
+        },
+        {
+          "fileDataId": 7965907,
+          "column": 2,
+          "row": 1
+        },
+        {
+          "fileDataId": 7965908,
+          "column": 3,
+          "row": 1
+        },
+        {
+          "fileDataId": 7965909,
+          "column": 0,
+          "row": 2
+        },
+        {
+          "fileDataId": 7965899,
+          "column": 1,
+          "row": 2
+        },
+        {
+          "fileDataId": 7965900,
+          "column": 2,
+          "row": 2
+        },
+        {
+          "fileDataId": 7965901,
+          "column": 3,
+          "row": 2
+        }
+      ],
+      "overlayCount": 7,
+      "overlayTextureCount": 28,
+      "projection": [
+        {
+          "worldMapId": 1,
+          "areaId": 16651,
+          "order": 0,
+          "uvMin": [
+            0.0,
+            0.0
+          ],
+          "uvMax": [
+            1.0,
+            1.0
+          ],
+          "worldMinNorthWest": [
+            -3266.666016,
+            -25.0
+          ],
+          "worldMaxNorthWest": [
+            -1900.0,
+            2025.0
+          ]
+        }
+      ],
+      "sha256": "0a3e329f1f8ddfb9827534172fdaa5f681b836f403c1eb9be601299581b6615b",
+      "bytes": 251680,
+      "sourceCompositeSha256": "0a3e329f1f8ddfb9827534172fdaa5f681b836f403c1eb9be601299581b6615b"
+    },
+    "1416": {
+      "filename": "1416-alterac.webp",
+      "uiMapId": 1416,
+      "uiMapArtId": 2133,
+      "name": "Alteracgebirge",
+      "width": 1002,
+      "height": 668,
+      "baseTiles": [
+        {
+          "fileId": 7975717,
+          "column": 0,
+          "row": 0
+        },
+        {
+          "fileId": 7975721,
+          "column": 1,
+          "row": 0
+        },
+        {
+          "fileId": 7975722,
+          "column": 2,
+          "row": 0
+        },
+        {
+          "fileId": 7975723,
+          "column": 3,
+          "row": 0
+        },
+        {
+          "fileId": 7975724,
+          "column": 0,
+          "row": 1
+        },
+        {
+          "fileId": 7975725,
+          "column": 1,
+          "row": 1
+        },
+        {
+          "fileId": 7975726,
+          "column": 2,
+          "row": 1
+        },
+        {
+          "fileId": 7975727,
+          "column": 3,
+          "row": 1
+        },
+        {
+          "fileId": 7975728,
+          "column": 0,
+          "row": 2
+        },
+        {
+          "fileId": 7975718,
+          "column": 1,
+          "row": 2
+        },
+        {
+          "fileId": 7975719,
+          "column": 2,
+          "row": 2
+        },
+        {
+          "fileId": 7975720,
+          "column": 3,
+          "row": 2
+        }
+      ],
+      "overlayCount": 15,
+      "overlayTextureCount": 30,
+      "projection": "u=(westMax-west)/(westMax-westMin), v=(northMax-north)/(northMax-northMin)",
+      "sha256": "0c32390ff2f8e4c5656642b9b586ed188c24ec96d0b39ec726cbbd827832bf3f",
+      "sourceCompositeSha256": "144e1b3db56c353519fb9bad2f16ced4813376dc2e663621fa718d27be37ed5d",
+      "bytes": 324114
+    }
+  },
+  "sources": {
+    "UiMap": "https://forever.rexas.tools/api/db2/UiMap?b=wowf&limit=2000",
+    "UiMapXMapArt": "https://forever.rexas.tools/api/db2/UiMapXMapArt?b=wowf&limit=2000",
+    "UiMapArt": "https://forever.rexas.tools/api/db2/UiMapArt?b=wowf&limit=2000",
+    "UiMapArtTile": "https://forever.rexas.tools/api/db2/UiMapArtTile?b=wowf&limit=2000",
+    "UiMapArtStyleLayer": "https://forever.rexas.tools/api/db2/UiMapArtStyleLayer?b=wowf&limit=2000",
+    "UiMapAssignment": "https://forever.rexas.tools/api/db2/UiMapAssignment?b=wowf&limit=2000",
+    "WorldMapOverlay": "https://forever.rexas.tools/api/db2/WorldMapOverlay?b=wowf&limit=2000",
+    "WorldMapOverlayTile": "https://forever.rexas.tools/api/db2/WorldMapOverlayTile?b=wowf&limit=2000"
+  },
+  "rawTextureApi": "https://forever.rexas.tools/api/file/<FileDataID>/raw?b=wowf&download=1",
+  "worldPositionToUv": [
+    "u = uMin + ((westMax - west) / (westMax - westMin)) * (uMax - uMin)",
+    "v = vMin + ((northMax - north) / (northMax - northMin)) * (vMax - vMin)"
+  ],
+  "credit": "Original artwork © Blizzard Entertainment, assembled from WoW: Forever client BLP tiles and exploration overlays."
+}
