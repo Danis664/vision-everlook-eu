@@ -1958,6 +1958,21 @@ body.dungeonPageActive .frameOrnament { display: block; }
   .dn-viewport > .dn-floorPicker { flex-wrap:wrap; }
   .dn-layerControls { flex-wrap:wrap; }
 }
+.dn-worldPinLayer[data-detail=false] .dn-pin {
+  --dn-portal-size:26px;
+  --dn-pin-anchor:calc(var(--dn-portal-size) / -2);
+  display:flex;
+  align-items:center;
+  gap:1px;
+  width:max-content;
+}
+.dn-worldPinLayer[data-detail=false] .dn-pin > img.dn-markerGlyph {
+  position:static;
+  width:var(--dn-portal-size);
+  height:var(--dn-portal-size);
+  flex:none;
+  transform:none;
+}
 </style>
 </head>
 <body data-theme="vision-epic-reference">
@@ -3294,7 +3309,10 @@ const dungeonNavigator = (() => {
     const screenGroups = [];
     for (const dungeon of items) {
       const [x,y]=dungeon.atlas;
-      const near=screenGroups.find(group=>Math.hypot(group.x-x,group.y-y)*camera.scale<(nearby?25:38));
+      const near=screenGroups.find(group=>{
+        const dx=(group.x-x)*camera.scale,dy=(group.y-y)*camera.scale;
+        return nearby?Math.hypot(dx,dy)<25:Math.abs(dx)<61&&Math.abs(dy)<23;
+      });
       if(near)near.items.push(dungeon);
       else screenGroups.push({x,y,items:[dungeon]});
     }
@@ -3319,7 +3337,7 @@ const dungeonNavigator = (() => {
     const points=groups.map(({x,y})=>[(x-width/2)*camera.scale+w/2+camera.x,(y-height/2)*camera.scale+h/2+camera.y]);
     worldPins.forEach((entry,index)=>{
       const [x,y]=points[index];
-      entry.button.style.transform=`translate3d(${x}px,${y}px,0) translate(-50%,-50%)`;
+      entry.button.style.transform=`translate3d(${x}px,${y}px,0) translate(var(--dn-pin-anchor,-50%),-50%)`;
       entry.button.classList.toggle('is-off-map',x<-14||y<-14||x>w+14||y>h+14);
     });
     if(!nearby)return;
@@ -3372,9 +3390,9 @@ const dungeonNavigator = (() => {
       const first = members[0], multiple = members.length>1;
       const title = multiple ? `${members.length} Dungeons: ${members.map(dungeon=>dungeon.name).join(', ')}` : first.name;
       const color = members.some(dungeon=>dungeon.type==='forever') ? '' : ' is-classic';
-      const label=nearby?`<svg class="dn-portalLeader" aria-hidden="true"><path/></svg><img class="dn-markerGlyph" src="${art}dungeon.png" alt="" draggable="false"><span class="dn-portalTitle" aria-hidden="true">${esc(portalName(members))}<small>${portalLevels(members)}</small></span>${multiple?`<span class="dn-markerCount" aria-hidden="true">${members.length}</span>`:''}`:
+      const label=nearby?`<svg class="dn-portalLeader" aria-hidden="true"><path/></svg><span class="dn-portalTitle" aria-hidden="true">${esc(portalName(members))}<small>${portalLevels(members)}</small></span>${multiple?`<span class="dn-markerCount" aria-hidden="true">${members.length}</span>`:''}`:
         `<span class="dn-levelBadge" aria-hidden="true">${portalLevels(members)}</span>`;
-      return `<button type="button" class="dn-pin${color}${multiple?' is-cluster':''}" data-dn-pin="${index}" data-dn-portal="${first.id}" aria-label="${esc(title)}" aria-description="Empfohlene Stufen ${portalLevels(members)}" ${nearby?`title="${esc(title)}"`:''} aria-pressed="${groups[index]===active}">${label}</button>`;
+      return `<button type="button" class="dn-pin${color}${multiple?' is-cluster':''}" data-dn-pin="${index}" data-dn-portal="${first.id}" aria-label="${esc(title)}" aria-description="Empfohlene Stufen ${portalLevels(members)}" ${nearby?`title="${esc(title)}"`:''} aria-pressed="${groups[index]===active}"><img class="dn-markerGlyph" src="${art}dungeon.png" alt="" draggable="false">${label}</button>`;
     }).join('');
     worldPins=[...worldPinLayer.querySelectorAll('.dn-pin')].map(button=>({
       button,label:button.querySelector('.dn-portalTitle'),leader:button.querySelector('path'),active:button.getAttribute('aria-pressed')==='true'
@@ -3479,6 +3497,9 @@ const dungeonNavigator = (() => {
       stopMotion();
       if(sceneKey==='world')worldCamera={region:view.region,x:camera.x,y:camera.y,scale:camera.scale};
       tiles.replaceChildren(...(isInside?[]:tileLayers.values()));
+      pinLayer.replaceChildren();
+      mobLayer.replaceChildren();
+      routeLayer.replaceChildren();
       pinSignature='';
     }
     sceneKey=nextKey;
@@ -3519,7 +3540,6 @@ const dungeonNavigator = (() => {
       dungeonPoints(floor);
     }else{
       width=world.width;height=world.height;
-      mobLayer.innerHTML='';
       if(changed)labels.innerHTML=`<span class="dn-regionLabel" style="left:222px;top:317px">Kalimdor</span><span class="dn-regionLabel" style="left:728px;top:384px">Östliche<br>Königreiche</span>`;
       legend.innerHTML='<span>Empfohlene Dungeonstufen</span><span>Beim Zoomen erscheinen die Dungeonnamen.</span>';
     }
