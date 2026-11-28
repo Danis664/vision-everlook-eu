@@ -556,5 +556,164 @@ class SourceParserTests(unittest.TestCase):
         self.assertTrue(caught.exception.stop_batch)
 
 
+class BlizzardProfessionFallbackTests(unittest.TestCase):
+    profile_updated = 1795821682
+
+    @classmethod
+    def profile(cls, character=None, **changes):
+        character = character or member()
+        data = {
+            "name": character["name"],
+            "surname": character["surname"],
+            "slug": character["_id"][3:],
+            "region": "eu",
+            "guild": {"name": "Vision", "slug": "vision", "region": "eu"},
+            "isOutdated": False,
+            "lastUpdatedTimestamp": {
+                "epoch": cls.profile_updated * 1000,
+                "iso8601": server._level_iso(cls.profile_updated),
+            },
+            "professions": {
+                "primaries": [
+                    {"id": 186, "tiers": [{"id": 2946, "skillPoints": 117, "maxSkillPoints": 150}]},
+                    {"id": 164, "tiers": [{"id": 2938, "skillPoints": 91, "maxSkillPoints": 150}]},
+                ],
+                "secondaries": [{"id": 185, "tiers": [{"skillPoints": 42, "maxSkillPoints": 75}]}],
+            },
+        }
+        return {**data, **changes}
+
+    @staticmethod
+    def page(character):
+        return (
+            '<script id="character-profile-mount-initial-state">'
+            + "var characterProfileInitialState = "
+            + json.dumps({"character": character})
+            + ";</script>"
+        )
+
+    @staticmethod
+    def entries(service, scheduler):
+        service.snapshot()
+        scheduler.run()
+        return service.snapshot()["levels"]
+
+    def service(self, wowhead, profession, players=None, characters=None):
+        clock = Clock()
+        scheduler = Scheduler()
+        players = [player()] if players is None else players
+        characters = [member()] if characters is None else characters
+        service = server.LevelsService(
+            roster_loader=lambda: copy.deepcopy(players),
+            guild_fetch=lambda: guild(*characters),
+            wowhead_fetch=wowhead,
+            profession_fetch=profession,
+            clock=clock,
+            monotonic=clock,
+            sleeper=clock.advance,
+            start_thread=scheduler.start,
+        )
+        return service, scheduler
+
+    def assert_profile_values(self, result):
+        self.assertEqual(result["source"], "blizzard-armory")
+        self.assertEqual(timestamp(result["sourceUpdatedAt"]), self.profile_updated)
+        self.assertEqual({value["name"]: (value["skill"], value["maxSkill"]) for value in result["professions"]}, {
+            "Bergbau": (117, 150),
+            "Schmiedekunst": (91, 150),
+        })
+
+    def test_profile_reads_only_primary_professions_and_keeps_actual_caps(self):
+        result = server.parse_blizzard_profession_profile(self.page(self.profile()), member())
+        self.assert_profile_values(result)
+
+    def test_profile_rejects_identity_and_outdated_payloads(self):
+        for changes in (
+            {"name": "Other"},
+            {"surname": "Other"},
+            {"slug": "zuku-other"},
+            {"region": "us"},
+            {"guild": {"name": "Vision", "region": "eu", "slug": "other"}},
+            {"guild": {"name": "Vision", "region": "us", "slug": "vision"}},
+            {"isOutdated": True},
+        ):
+            with self.subTest(changes=changes):
+                result = server.parse_blizzard_profession_profile(self.page(self.profile(**changes)), member())
+                self.assertIsNone(result)
+
+    def test_profile_rejects_missing_script_or_malformed_json(self):
+        for html in (
+            self.page(self.profile()).replace("character-profile-mount-initial-state", "other-script"),
+            '<script id="character-profile-mount-initial-state">var characterProfileInitialState = {;</script>',
+        ):
+            with self.subTest(html_length=len(html)):
+                self.assertIsNone(server.parse_blizzard_profession_profile(html, member()))
+
+    def test_fallback_runs_for_wowhead_rejection_or_throttle_and_keeps_level(self):
+        for status, reason in (("notFound", "not_found"), ("throttled", "throttled")):
+            with self.subTest(status=status):
+                requested = []
+                players = [player(), player("p2", "Zuku")]
+
+                def fetch(character):
+                    requested.append((character["name"], character["surname"]))
+                    return server.parse_blizzard_profession_profile(self.page(self.profile(character)), character)
+
+                service, scheduler = self.service(lambda _: {"status": status}, fetch, players=players)
+                entries = self.entries(service, scheduler)
+                self.assertEqual(requested, [("Zuku", "Vision")])
+                self.assertEqual(entries["p1"]["level"], 60)
+                self.assertEqual(entries["p1"]["comparison"]["reason"], reason)
+                self.assert_profile_values(entries["p1"]["professionProfile"])
+                self.assertNotIn("professionProfile", entries["p2"])
+                players[0]["character"] = "Unrelated Character"
+                self.assertNotIn("professionProfile", service.snapshot()["levels"]["p1"])
+
+    def test_fallback_skips_complete_wowhead_pair(self):
+        requested = []
+
+        def wowhead(character):
+            payload = found(character)
+            payload["character"]["skills"] = {"164": 260, "186": 300}
+            payload["character"]["skillMax"] = {"164": 300, "186": 300}
+            return payload
+
+        service, scheduler = self.service(wowhead, requested.append)
+        entry = self.entries(service, scheduler)["p1"]
+        self.assertEqual(requested, [])
+        self.assertNotIn("professionProfile", entry)
+        self.assertEqual(len(entry["comparison"]["professions"]), 2)
+
+    def test_fallback_checks_active_first_and_handles_a_partial_wowhead_pair(self):
+        requested = []
+
+        def wowhead(character):
+            payload = found(character)
+            payload["character"]["skills"] = {"186": 117}
+            return payload
+
+        def fetch(character):
+            requested.append(character["name"])
+            return server.parse_blizzard_profession_profile(self.page(self.profile(character)), character)
+
+        players = [player("p0", "Mali Vision"), player()]
+        players[0]["destination"] = "pause"
+        service, scheduler = self.service(wowhead, fetch, players=players, characters=[member("Mali"), member()])
+        entries = self.entries(service, scheduler)
+        self.assertEqual(requested, ["Zuku", "Mali"])
+        self.assertEqual(len(entries["p1"]["comparison"]["professions"]), 1)
+        self.assert_profile_values(entries["p1"]["professionProfile"])
+
+    def test_fallback_error_preserves_existing_level_comparison(self):
+        def fetch(_):
+            raise server.LevelSourceError("http_429", retry_after=120, stop_batch=True)
+
+        service, scheduler = self.service(found, fetch)
+        entry = self.entries(service, scheduler)["p1"]
+        self.assertEqual(entry["level"], 60)
+        self.assertEqual(entry["comparison"]["status"], "match")
+        self.assertNotIn("professionProfile", entry)
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

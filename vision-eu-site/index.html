@@ -1600,18 +1600,27 @@ function legacyImageIcon(src,color,compact=false,label=''){if(!src)return legacy
 function legacyClassCell(name){const meta=CLASSES[name];if(!meta)return legacyUnknown();return `<span class="classCell" style="--class-color:${meta.color}">${legacyImageIcon(CLASS_ICONS[meta.icon],meta.color,false,`${name} Klassenicon`)}<b>${esc(name)}</b></span>`;}
 function legacySpecCell(className,spec,off=false){if(!spec||spec==='Unbekannt')return legacyUnknown();if(spec==='Keinen')return '<span class="offSpecNone">Keinen</span>';const file=SPEC_ICONS[`${className}|${spec}`],color=CLASSES[className]?.color||'#d35b50';return `<span class="${off?'offSpecCell':'specCell'}">${legacyImageIcon(file?WOW_ICON_BASE+file:'',color,off,`${spec} Spec`)}<b>${esc(spec)}</b></span>`;}
 function legacyRoleCell(role){const m=LEGACY_ROLE_META[role]||{icon:'star',color:'#d4b56a'};return `<span class="roleCell">${legacyIconBox(m.icon,m.color,false)}<b>${esc(role)}</b></span>`;}
+function verifiedProfessionEntries(profile,sourceLabel){
+  const verified=new Map();
+  if(!Array.isArray(profile?.professions))return verified;
+  const sourceDate=levelDateLabel(profile.sourceUpdatedAt);
+  for(const profession of profile.professions){
+    if(PROFESSIONS.includes(profession?.name)&&validRosterLevel(profession.skill)){
+      const {name,skill,maxSkill}=profession;
+      verified.set(name,{name,skill,maxSkill,sourceLabel,sourceDate});
+    }
+  }
+  return verified;
+}
 function rosterProfessionPresentation(p){
   const saved=[p.prof1,p.prof2];
   const entry=levelState.entries[String(p.id)];
-  const comparison=entry?.nameKey===levelNameKey(p.character)?entry?.comparison:null;
-  const verified=new Map();
-  if(['match','different'].includes(comparison?.status)&&Array.isArray(comparison.professions)){
-    for(const profession of comparison.professions){
-      if(PROFESSIONS.includes(profession?.name)&&validRosterLevel(profession.skill)){
-        verified.set(profession.name,{...profession,sourceDate:levelDateLabel(comparison.sourceUpdatedAt)});
-      }
-    }
-  }
+  if(entry?.nameKey!==levelNameKey(p.character))return saved.map(name=>({name}));
+  const comparison=entry.comparison;
+  const profile=entry.professionProfile;
+  const wowhead=verifiedProfessionEntries(['match','different'].includes(comparison?.status)?comparison:null,'Wowhead');
+  const armory=verifiedProfessionEntries(profile?.source==='blizzard-armory'?profile:null,'Blizzard-Armory');
+  const verified=armory.size>wowhead.size?armory:wowhead;
   const slots=saved.map(name=>{const profession=verified.get(name);verified.delete(name);return profession;});
   for(const profession of verified.values()){
     const empty=slots.findIndex((item,i)=>!item&&!PROFESSIONS.includes(saved[i]));
@@ -1625,11 +1634,11 @@ function rosterProfessionCell(p,slot,profession,detail=false){
   return `<${tag} data-profession-for="${esc(p.id)}" data-profession-slot="${slot}">${legacyProfessionCell(profession,detail)}</${tag}>`;
 }
 function legacyProfessionCell(profession,detail=false){
-  const {name,skill,maxSkill,sourceDate}=profession;
+  const {name,skill,maxSkill,sourceLabel,sourceDate}=profession;
   const fullSkill=validRosterLevel(maxSkill)&&maxSkill>=skill?`${skill}/${maxSkill}`:skill;
-  const title=skill?`${name} · Skill ${fullSkill} · Wowhead${sourceDate?` · Stand ${sourceDate} (Berlin)`:''}`:name;
+  const title=skill?`${name} · Skill ${fullSkill} · ${sourceLabel}${sourceDate?` · Stand ${sourceDate} (Berlin)`:''}`:name;
   if(detail){
-    return skill?`<span title="${esc(title)}">${esc(name)} <span class="professionSkill">${esc(fullSkill)}</span></span><small class="detailProfessionSource">Wowhead</small>`:value(name);
+    return skill?`<span title="${esc(title)}">${esc(name)} <span class="professionSkill">${esc(fullSkill)}</span></span><small class="detailProfessionSource">${esc(sourceLabel)}</small>`:value(name);
   }
   if(!name||name==='Unbekannt'||!PROF_ICONS[name])return legacyUnknown();
   return `<span class="professionCell" title="${esc(title)}">${legacyImageIcon(WOW_ICON_BASE+PROF_ICONS[name],'#d6ae5e',true,`${name} Beruf`)}<span class="professionText"><b>${esc(name)}</b>${skill?`<span class="professionSkill">${esc(skill)}</span>`:''}</span></span>`;

@@ -12,6 +12,7 @@ import time
 import unicodedata
 from datetime import datetime, timezone
 from email.utils import parsedate_to_datetime
+from html.parser import HTMLParser
 from http import cookies
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -196,12 +197,16 @@ LEVEL_COMPARE_RESUME_SECONDS = 60
 LEVEL_COMPARE_PAUSE_SECONDS = 0.6
 LEVEL_HTTP_TIMEOUT_SECONDS = 10
 LEVEL_RESPONSE_LIMIT = 2 * 1024 * 1024
+PROFESSION_REFRESH_SECONDS = 3600
+PROFESSION_BATCH_BUDGET_SECONDS = 45
+PROFESSION_BATCH_LIMIT = 24
+PROFESSION_BATCH_PAUSE_SECONDS = 0.4
 BLIZZARD_LEVEL_ENDPOINT = "https://worldofwarcraft.blizzard.com/de-de/graphql"
 BLIZZARD_GUILD_URL = "https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/guild/vision"
 BLIZZARD_CHARACTER_BASE = "https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/character/"
 WOWHEAD_LEVEL_ENDPOINT = "https://www.wowhead.com/forever/saved-characters/lookup"
 # Forever's nine primary profession skill-line IDs. Secondary skills are separate.
-WOWHEAD_PRIMARY_PROFESSIONS = {
+FOREVER_PRIMARY_PROFESSIONS = {
     "164": "Schmiedekunst",
     "165": "Lederverarbeitung",
     "171": "Alchemie",
@@ -400,7 +405,7 @@ def _wowhead_professions(character):
     if not isinstance(maxima, dict):
         maxima = {}
     professions = []
-    for skill_id, name in WOWHEAD_PRIMARY_PROFESSIONS.items():
+    for skill_id, name in FOREVER_PRIMARY_PROFESSIONS.items():
         skill = skills.get(skill_id, 0)
         if type(skill) is int and skill == 0:
             continue
@@ -463,16 +468,156 @@ def parse_wowhead_result(payload, member, checked_at):
     return result
 
 
+class _BlizzardProfessionStateParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.parts = []
+        self.capturing = False
+        self.matches = 0
+
+    def handle_starttag(self, tag, attrs):
+        if tag == "script" and dict(attrs).get("id") == "character-profile-mount-initial-state":
+            self.matches += 1
+            self.capturing = True
+
+    def handle_data(self, data):
+        if self.capturing:
+            self.parts.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "script":
+            self.capturing = False
+
+
+def _blizzard_profession_slug(member):
+    name, surname = (level_name_key(member.get(key)) for key in ("name", "surname"))
+    if not name or not surname:
+        return None
+    member_id = member.get("_id")
+    if isinstance(member_id, str) and member_id.startswith("eu-"):
+        slug = member_id[3:]
+    else:
+        slug = re.sub(r"\s+", "-", f"{name} {surname}")
+    return slug if slug and all(char.isalnum() or char in "-'" for char in slug) else None
+
+
+def parse_blizzard_profession_profile(html, member):
+    slug = _blizzard_profession_slug(member)
+    if slug is None or not isinstance(html, str):
+        return None
+    parser = _BlizzardProfessionStateParser()
+    parser.feed(html)
+    parser.close()
+    if parser.matches != 1:
+        return None
+    variable, _, raw = "".join(parser.parts).partition("=")
+    if variable.strip() != "var characterProfileInitialState":
+        return None
+    try:
+        state = json.loads(raw.strip().removesuffix(";"))
+    except (ValueError, RecursionError):
+        return None
+    character = state.get("character") if isinstance(state, dict) else None
+    if not isinstance(character, dict):
+        return None
+    guild = character.get("guild")
+    if (
+        level_name_key(character.get("name")) != level_name_key(member.get("name"))
+        or level_name_key(character.get("surname")) != level_name_key(member.get("surname"))
+        or character.get("region") != "eu"
+        or character.get("slug") != slug
+        or character.get("isOutdated") is not False
+        or not isinstance(guild, dict)
+        or guild.get("region") != "eu"
+        or guild.get("slug") != "vision"
+    ):
+        return None
+
+    professions = character.get("professions")
+    primaries = professions.get("primaries") if isinstance(professions, dict) else None
+    if not isinstance(primaries, list) or not 1 <= len(primaries) <= 2:
+        return None
+    confirmed = []
+    seen = set()
+    for primary in primaries:
+        if not isinstance(primary, dict):
+            return None
+        name = FOREVER_PRIMARY_PROFESSIONS.get(str(primary.get("id")))
+        if name is None:
+            continue
+        tiers = primary.get("tiers")
+        if name in seen or not isinstance(tiers, list) or not tiers:
+            return None
+        seen.add(name)
+        ranks = []
+        for tier in tiers:
+            if not isinstance(tier, dict):
+                return None
+            skill = tier.get("skillPoints")
+            if type(skill) is int and skill == 0:
+                continue
+            if not _level_valid_number(skill):
+                return None
+            maximum = tier.get("maxSkillPoints")
+            ranks.append({
+                "name": name,
+                "skill": skill,
+                "maxSkill": maximum if _level_valid_number(maximum) and maximum >= skill else None,
+            })
+        if len(ranks) > 1:
+            return None
+        confirmed.extend(ranks)
+    if not confirmed:
+        return None
+    updated = character.get("lastUpdatedTimestamp")
+    epoch = updated.get("epoch") if isinstance(updated, dict) else None
+    source_updated = _level_iso(epoch / 1000) if type(epoch) is int and 0 < epoch <= 253402300799999 else None
+    return {"source": "blizzard-armory", "sourceUpdatedAt": source_updated, "professions": confirmed}
+
+
+def fetch_blizzard_profession_profile(member):
+    slug = _blizzard_profession_slug(member)
+    if slug is None:
+        return None
+    request = Request(
+        BLIZZARD_CHARACTER_BASE + quote(slug, safe="-"),
+        headers={"Accept": "text/html", "User-Agent": "VisionGuildRoster/1.0 (+https://vision-eu.de)"},
+    )
+    try:
+        with urlopen(request, timeout=LEVEL_HTTP_TIMEOUT_SECONDS) as response:
+            if not response.geturl().startswith(BLIZZARD_CHARACTER_BASE):
+                return None
+            body = response.read(LEVEL_RESPONSE_LIMIT + 1)
+    except HTTPError as exc:
+        if exc.code in (404, 410):
+            return None
+        raise LevelSourceError(
+            "armory_professions_http_" + str(exc.code),
+            retry_after=_level_retry_after(exc.headers.get("Retry-After") if exc.headers else None),
+            stop_batch=True,
+        ) from exc
+    except (URLError, TimeoutError, OSError) as exc:
+        raise LevelSourceError("armory_professions_connection_failed", stop_batch=True) from exc
+    if len(body) > LEVEL_RESPONSE_LIMIT:
+        raise LevelSourceError("armory_professions_response_too_large", stop_batch=True)
+    try:
+        html = body.decode("utf-8")
+    except UnicodeError as exc:
+        raise LevelSourceError("armory_professions_invalid_html", stop_batch=True) from exc
+    return parse_blizzard_profession_profile(html, member)
+
+
 class LevelsService:
-    """One lazy background worker, one guild cache, and a bounded comparison queue."""
+    """Refresh the guild and run bounded character lookups in one background worker."""
 
     def __init__(
         self, roster_loader=load_roster, guild_fetch=None, wowhead_fetch=None,
-        clock=None, sleeper=None, monotonic=None, start_thread=None,
+        clock=None, sleeper=None, monotonic=None, start_thread=None, profession_fetch=None,
     ):
         self._roster_loader = roster_loader
         self._guild_fetch = guild_fetch or fetch_blizzard_levels
         self._wowhead_fetch = wowhead_fetch or fetch_wowhead_lookup
+        self._profession_fetch = profession_fetch
         self._clock = clock or time.time
         self._sleeper = sleeper or time.sleep
         self._monotonic = monotonic or time.monotonic
@@ -490,6 +635,9 @@ class LevelsService:
         self._comparisons = {}
         self._compare_next = 0.0
         self._compare_failures = 0
+        self._profession_profiles = {}
+        self._profession_next = 0.0
+        self._profession_failures = 0
 
     @staticmethod
     def _launch(target):
@@ -530,6 +678,20 @@ class LevelsService:
         due.sort(key=lambda item: self._comparisons.get(item[0], {}).get("_checked", float("-inf")))
         return due
 
+    def _pending_professions(self, players, now):
+        active_first = sorted(
+            (p for p in players if isinstance(p, dict)),
+            key=lambda p: p.get("destination") != "active",
+        )
+        due = []
+        for key, member in self._targets(active_first).items():
+            if not member["_id"] or len(self._comparisons.get(key, {}).get("professions", ())) >= 2:
+                continue
+            cached = self._profession_profiles.get((key, member["_id"]))
+            if cached is None or now - cached[0] >= PROFESSION_REFRESH_SECONDS:
+                due.append((key, member))
+        return due
+
     def snapshot(self):
         # Read current names each time. A changed name never inherits another value.
         players = self._players()
@@ -542,7 +704,13 @@ class LevelsService:
                 and now >= self._compare_next
                 and bool(self._pending_comparisons(players))
             )
-            if not self._running and (guild_due or comparisons_due):
+            professions_due = (
+                self._profession_fetch is not None and not self._running
+                and self._guild_checked is not None and self._guild_error is None
+                and now >= self._profession_next
+                and bool(self._pending_professions(players, now))
+            )
+            if not self._running and (guild_due or comparisons_due or professions_due):
                 self._running = True
                 self._guild_refreshing = guild_due
                 launch = lambda: self._worker(guild_due)
@@ -620,6 +788,9 @@ class LevelsService:
             elif entry["level"] is None:
                 comparison = _level_unavailable("blizzard_unavailable")
             entry["comparison"] = comparison
+        profile = self._profession_profiles.get((key, member["_id"]))
+        if profile and profile[1] is not None and now - profile[0] <= LEVEL_MAX_AGE_SECONDS and not member["isOutdated"]:
+            entry["professionProfile"] = profile[1]
         return entry
 
     def _guild_failed(self, error):
@@ -647,6 +818,10 @@ class LevelsService:
             self._guild_refreshing = False
             self._trusted = {key: value for key, value in self._trusted.items() if key in index}
             self._comparisons = {key: value for key, value in self._comparisons.items() if key in index}
+            self._profession_profiles = {
+                identity: value for identity, value in self._profession_profiles.items()
+                if len(index.get(identity[0], ())) == 1 and index[identity[0]][0]["_id"] == identity[1]
+            }
             for key, matches in index.items():
                 if len(matches) == 1 and not matches[0]["isOutdated"]:
                     self._trusted[key] = {"level": matches[0]["level"], "checked": now}
@@ -667,6 +842,8 @@ class LevelsService:
                 # Release the lock and make levels available before any comparison.
                 self._publish_guild(members)
             self._compare_batch(started)
+            if self._profession_fetch is not None:
+                self._profession_batch()
         finally:
             with self._lock:
                 self._running = False
@@ -725,8 +902,35 @@ class LevelsService:
                     self._clock() + LEVEL_COMPARE_RESUME_SECONDS if remaining else 0.0
                 )
 
+    def _profession_batch(self):
+        players = self._players()
+        started = self._monotonic()
+        with self._lock:
+            now = self._clock()
+            if self._guild_error or now < self._profession_next:
+                return
+            pending = self._pending_professions(players, now)
+        for key, member in pending[:PROFESSION_BATCH_LIMIT]:
+            if self._monotonic() - started + LEVEL_HTTP_TIMEOUT_SECONDS >= PROFESSION_BATCH_BUDGET_SECONDS:
+                break
+            try:
+                profile = self._profession_fetch(member)
+            except Exception as exc:
+                retry_after = exc.retry_after if isinstance(exc, LevelSourceError) else None
+                with self._lock:
+                    self._profession_failures += 1
+                    self._profession_next = self._clock() + self._backoff(self._profession_failures, retry_after)
+                return
+            with self._lock:
+                self._profession_profiles[(key, member["_id"])] = (self._clock(), profile)
+                self._profession_failures = 0
+            self._sleeper(PROFESSION_BATCH_PAUSE_SECONDS)
+        with self._lock:
+            if pending:
+                self._profession_next = self._clock() + LEVEL_COMPARE_RESUME_SECONDS
 
-LEVELS = LevelsService()
+
+LEVELS = LevelsService(profession_fetch=fetch_blizzard_profession_profile)
 
 
 class Handler(BaseHTTPRequestHandler):
