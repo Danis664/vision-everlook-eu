@@ -2357,7 +2357,7 @@ const SEED = [
 
 const localMode = window.__VF_LOCAL__ === true;
 const storageKey = 'vision-forever:planning:v1';
-const state = { players: structuredClone(SEED), query: '', raceFilter: '', roleFilter: 'all', pause: false, user: null, edit: false, source: localMode ? 'local' : 'seed', loading: !localMode, page: pageName(), error: '' , newRow: false };
+const state = { players: localMode ? structuredClone(SEED) : [], query: '', raceFilter: '', roleFilter: 'all', pause: false, user: null, edit: false, source: localMode ? 'local' : null, loading: !localMode, page: pageName(), error: '' , newRow: false };
 const root = document.getElementById('workspace');
 const modal = document.getElementById('modal');
 let returnFocus = null;
@@ -2679,6 +2679,11 @@ async function load() {
     catch { state.error = 'Gespeicherte lokale Daten konnten nicht geladen werden; der importierte Kader wird angezeigt.'; }
     render(); return;
   }
+  if (!state.loading) {
+    state.loading = true;
+    state.error = '';
+    render();
+  }
   try {
     payload(await api('roster'));
     startLevelPolling();
@@ -2687,7 +2692,8 @@ async function load() {
   finally { state.loading = false; render(); }
 }
 function stats() {
-  document.getElementById('stats').innerHTML=[['active','Aktive Spieler',liveCount()],['pause','Pause & Reserve',state.players.length-liveCount()],['total','Mitglieder gesamt',state.players.length]].map(([key,label,count])=>`<button class="statCard stat-${key}" data-action="jump-roster" data-section="${key}" aria-label="${label}: ${count}"><strong>${count}</strong><span>${label}</span></button>`).join('');
+  const ready = !state.loading && state.source !== null;
+  document.getElementById('stats').innerHTML=[['active','Aktive Spieler',liveCount()],['pause','Pause & Reserve',state.players.length-liveCount()],['total','Mitglieder gesamt',state.players.length]].map(([key,label,count])=>`<button class="statCard stat-${key}" data-action="jump-roster" data-section="${key}" aria-label="${ready?`${label}: ${count}`:label}"${ready?'':' disabled'}><strong>${ready?count:'—'}</strong><span>${label}</span></button>`).join('');
 }
 function render() {
   const focused = document.activeElement;
@@ -2710,15 +2716,19 @@ function statusText() {
   if (localMode) return 'Lokale Planung · Änderungen bleiben auf diesem Gerät';
   if (state.loading) return 'Kader wird geladen …';
   if (state.source === 'live') return 'Gildenkader · gemeinsam gespeichert';
-  return 'Importierter Kader · Forever-Zuordnungen noch offen';
+  return 'Kader konnte nicht geladen werden.';
 }
 function roster() {
-  const active=filtered('active'), pause=filtered('pause');
-  return `<section class="commandBar">
+  const header = `<section class="commandBar">
     <div class="commandTitle">${icon('users')}<div><strong>${state.edit?'Roster bearbeiten':'Gildenkader'}</strong><small>Vision · World of Warcraft: Forever</small></div></div>
     <a class="btn guildArmoryLink" href="${FOREVER_GUILD_ARMORY}" target="_blank" rel="noopener noreferrer" title="Vision in der Gilden-Armory öffnen (neuer Tab)">${icon('external')}Gilden-Armory</a>
     ${state.user?`<button class="btn primary" data-action="add">${icon('plus')}${state.newRow?'Neue Zeile schließen':'Neue Zeile'}</button>${!localMode?'<button class="btn" data-action="account">Konto</button>':''}<button class="btn ${state.edit?'primary':''}" data-action="admin">${icon('shield')}${state.edit?'Bearbeitung beenden':'Bearbeitung starten'}</button><button class="btn ghost" data-action="logout">${icon('out')}Abmelden</button>`:`<button class="btn" data-action="admin">${icon('shield')}Admin</button>`}
-  </section>
+  </section>`;
+  if (state.loading || state.source === null) {
+    return `${header}<div class="statusLine"><span role="status"><i class="dot"></i>${esc(statusText())}</span>${state.error?`<span>${esc(state.error)}</span><button data-action="retry">Erneut laden</button>`:''}</div>`;
+  }
+  const active=filtered('active'), pause=filtered('pause');
+  return `${header}
   <div class="filterBar" role="group" aria-label="Nach Rolle filtern">${['all',...ROLES].map(r=>`<button class="filterButton ${state.roleFilter===r?'active':''}" data-action="filter" data-role="${r}" aria-pressed="${state.roleFilter===r}">${r==='all'?'':icon({Tank:'shield',Heal:'heal',MDPS:'swords',RDPS:'target'}[r])}<span>${{all:'Alle',Tank:'Tanks',Heal:'Heals',MDPS:'Nahkampf',RDPS:'Fernkampf'}[r]}</span><b>${r==='all'?liveCount():liveCount(r)}</b></button>`).join('')}<span class="filterHelp">${state.edit?'EXCEL-MODUS · DIREKT BEARBEITEN':'Name → Armory · ⓘ → Roster-Details'}</span></div>
   <div class="statusLine"><span><i class="dot"></i>${esc(statusText())}</span>${rosterLevelStatus()}${state.error?`<span>${esc(state.error)}</span><button data-action="retry">Erneut laden</button>`:''}</div>
   <div class="workspace ${state.edit?'adminWorkspace':''}"><section class="rosterPanel" id="roster">
