@@ -1105,6 +1105,11 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
   .mobileLevelBadge{min-width:32px;min-height:26px;font-size:17px}
 }
 .levelBadge[data-level-value="1000"]{font-size:16px}
+.professionCell .professionText{display:grid;min-width:0}
+.professionCell .professionText>b{display:block}
+.professionSkill{color:#ffe1a0;font-weight:700;font-variant-numeric:tabular-nums}
+.professionCell .professionSkill{font-size:11px;line-height:1.15}
+.detailProfessionSource{display:block;margin-top:3px;color:#b5c8ce;font-size:11px}
 </style>
 </head>
 <body data-theme="vision-epic-reference">
@@ -1419,6 +1424,16 @@ function updateLevelDOM(){
     const input=node.closest('.memberRow')?.querySelector('input[data-inline][data-key="character"]');
     updateLevelBadgeNode(node,p,input?input.value:p.character);
   });
+  const professions=new Map();
+  const details=modal.open?modal.querySelectorAll('[data-profession-for]'):[];
+  for(const node of [...root.querySelectorAll('[data-profession-for]'),...details]){
+    const id=node.dataset.professionFor,p=players.get(id);
+    if(!p)continue;
+    if(!professions.has(id))professions.set(id,rosterProfessionPresentation(p));
+    const profession=professions.get(id)[Number(node.dataset.professionSlot)];
+    const content=legacyProfessionCell(profession,node.tagName==='DD');
+    if(node.innerHTML!==content)node.innerHTML=content;
+  }
   const info=levelStatusPresentation();
   root.querySelectorAll('[data-level-status]').forEach(node=>{
     if(node.textContent!==info.text)node.textContent=info.text;
@@ -1585,7 +1600,40 @@ function legacyImageIcon(src,color,compact=false,label=''){if(!src)return legacy
 function legacyClassCell(name){const meta=CLASSES[name];if(!meta)return legacyUnknown();return `<span class="classCell" style="--class-color:${meta.color}">${legacyImageIcon(CLASS_ICONS[meta.icon],meta.color,false,`${name} Klassenicon`)}<b>${esc(name)}</b></span>`;}
 function legacySpecCell(className,spec,off=false){if(!spec||spec==='Unbekannt')return legacyUnknown();if(spec==='Keinen')return '<span class="offSpecNone">Keinen</span>';const file=SPEC_ICONS[`${className}|${spec}`],color=CLASSES[className]?.color||'#d35b50';return `<span class="${off?'offSpecCell':'specCell'}">${legacyImageIcon(file?WOW_ICON_BASE+file:'',color,off,`${spec} Spec`)}<b>${esc(spec)}</b></span>`;}
 function legacyRoleCell(role){const m=LEGACY_ROLE_META[role]||{icon:'star',color:'#d4b56a'};return `<span class="roleCell">${legacyIconBox(m.icon,m.color,false)}<b>${esc(role)}</b></span>`;}
-function legacyProfessionCell(name){if(!name||name==='Unbekannt'||!PROF_ICONS[name])return legacyUnknown();return `<span class="professionCell">${legacyImageIcon(WOW_ICON_BASE+PROF_ICONS[name],'#d6ae5e',true,`${name} Beruf`)}<b>${esc(name)}</b></span>`;}
+function rosterProfessionPresentation(p){
+  const saved=[p.prof1,p.prof2];
+  const entry=levelState.entries[String(p.id)];
+  const comparison=entry?.nameKey===levelNameKey(p.character)?entry?.comparison:null;
+  const verified=new Map();
+  if(['match','different'].includes(comparison?.status)&&Array.isArray(comparison.professions)){
+    for(const profession of comparison.professions){
+      if(PROFESSIONS.includes(profession?.name)&&validRosterLevel(profession.skill)){
+        verified.set(profession.name,{...profession,sourceDate:levelDateLabel(comparison.sourceUpdatedAt)});
+      }
+    }
+  }
+  const slots=saved.map(name=>{const profession=verified.get(name);verified.delete(name);return profession;});
+  for(const profession of verified.values()){
+    const empty=slots.findIndex((item,i)=>!item&&!PROFESSIONS.includes(saved[i]));
+    const target=empty>=0?empty:slots.findIndex(item=>!item);
+    if(target>=0)slots[target]=profession;
+  }
+  return slots.map((profession,i)=>profession||{name:saved[i]});
+}
+function rosterProfessionCell(p,slot,profession,detail=false){
+  const tag=detail?'dd':'div';
+  return `<${tag} data-profession-for="${esc(p.id)}" data-profession-slot="${slot}">${legacyProfessionCell(profession,detail)}</${tag}>`;
+}
+function legacyProfessionCell(profession,detail=false){
+  const {name,skill,maxSkill,sourceDate}=profession;
+  const fullSkill=validRosterLevel(maxSkill)&&maxSkill>=skill?`${skill}/${maxSkill}`:skill;
+  const title=skill?`${name} · Skill ${fullSkill} · Wowhead${sourceDate?` · Stand ${sourceDate} (Berlin)`:''}`:name;
+  if(detail){
+    return skill?`<span title="${esc(title)}">${esc(name)} <span class="professionSkill">${esc(fullSkill)}</span></span><small class="detailProfessionSource">Wowhead</small>`:value(name);
+  }
+  if(!name||name==='Unbekannt'||!PROF_ICONS[name])return legacyUnknown();
+  return `<span class="professionCell" title="${esc(title)}">${legacyImageIcon(WOW_ICON_BASE+PROF_ICONS[name],'#d6ae5e',true,`${name} Beruf`)}<span class="professionText"><b>${esc(name)}</b>${skill?`<span class="professionSkill">${esc(skill)}</span>`:''}</span></span>`;
+}
 function legacyRankBadge(rank){const m=LEGACY_RANK_META[rank]||{cls:'rank-default',icon:'star',color:'#94723a'};return rank?`<span class="rankBadge ${m.cls}">${legacyIconBox(m.icon,m.color,true)}<b>${esc(rank)}</b></span>`:legacyUnknown();}
 function legacyStatus(status){return status==='Sicher'?'<span class="statusBadge"><i></i>Sicher</span>':legacyUnknown();}
 function legacyValue(value,chip=false){if(!value||value==='Unbekannt')return legacyUnknown();return chip?`<span class="smallChip">${esc(value)}</span>`:esc(value);}
@@ -1737,7 +1785,7 @@ function legacyNewRow(){
     <div class="editCell areaEditCell"><select name="destination" aria-label="Kaderbereich neuer Spieler"><option value="active" selected>Aktiv</option><option value="pause">Pause</option></select><div class="rowActions"><button class="rowCreate" type="submit" title="Spieler anlegen" aria-label="Spieler anlegen">${icon('save')}</button><button class="rowCancel" type="button" data-action="cancel-new-row" title="Abbrechen" aria-label="Neue Zeile abbrechen">${icon('close')}</button></div></div>
   </form>`;
 }
-function legacyViewRow(p,index=0){const color=CLASSES[p.className]?.color||'#8a7f65';return `<div class="memberRow" data-player="${esc(p.id)}" style="--class-color:${color};--row-delay:${Math.min(index,12)*28}ms"><div class="characterCell">${foreverArmoryNameLink(p,'everlookCharacterLink')}${rosterDetailsButton(p)}</div>${rosterLevelCell(p)}<div class="realName">${legacyValue(p.real)}</div><div>${legacyClassCell(p.className)}</div><div>${legacySpecCell(p.className,p.spec)}</div><div>${legacySpecCell(p.className,p.offSpec,true)}</div><div>${legacyRoleCell(p.role)}</div><div class="center">${legacyStatus(p.status)}</div><div>${legacyProfessionCell(p.prof1)}</div><div>${legacyProfessionCell(p.prof2)}</div><div class="center">${legacyReroll(p)}</div><div class="center">${legacyRankBadge(p.guildPosition)}</div></div>`;}
+function legacyViewRow(p,index=0){const color=CLASSES[p.className]?.color||'#8a7f65',professions=rosterProfessionPresentation(p);return `<div class="memberRow" data-player="${esc(p.id)}" style="--class-color:${color};--row-delay:${Math.min(index,12)*28}ms"><div class="characterCell">${foreverArmoryNameLink(p,'everlookCharacterLink')}${rosterDetailsButton(p)}</div>${rosterLevelCell(p)}<div class="realName">${legacyValue(p.real)}</div><div>${legacyClassCell(p.className)}</div><div>${legacySpecCell(p.className,p.spec)}</div><div>${legacySpecCell(p.className,p.offSpec,true)}</div><div>${legacyRoleCell(p.role)}</div><div class="center">${legacyStatus(p.status)}</div>${rosterProfessionCell(p,0,professions[0])}${rosterProfessionCell(p,1,professions[1])}<div class="center">${legacyReroll(p)}</div><div class="center">${legacyRankBadge(p.guildPosition)}</div></div>`;}
 function inlineOptions(values,selected,unknown=false){const list=unknown?['Unbekannt',...values]:values;return list.map(v=>`<option value="${esc(v)}" ${v===selected?'selected':''}>${esc(v||'Unbekannt')}</option>`).join('');}
 function inlineText(p,key){return `<input class="${key==='character'?'characterEdit':''}" data-inline data-id="${esc(p.id)}" data-key="${key}" value="${esc(p[key]||'')}" aria-label="${esc(fieldLabels[key]||key)} von ${esc(p.character)}">`;}
 function inlineSelect(p,key,values,unknown=false){return `<select data-inline data-id="${esc(p.id)}" data-key="${key}" aria-label="${esc(fieldLabels[key]||key)} von ${esc(p.character)}">${inlineOptions(values,p[key],unknown)}</select>`;}
@@ -1916,7 +1964,8 @@ function detail(id) {
   if(state.edit) return;
   const armory=foreverArmoryTarget(p.character);
   const keys=['real','race','faction','className','spec','offSpec','role','status','prof1','prof2','guildPosition','destination'];
-  openModal(p.character,`<div class="flexChips" style="margin-bottom:15px">${roleBadge(p.role)}${rankBadge(p.guildPosition)}</div><dl class="detailGrid">${keys.map(k=>`<div><dt>${fieldLabels[k]}</dt><dd>${k==='destination'?(p[k]==='active'?'Aktiver Kader':'Pause / Reserve'):value(p[k])}</dd></div>`).join('')}</dl><div class="formActions"><a class="btn guildArmoryLink" href="${esc(armory.href)}" target="_blank" rel="noopener noreferrer">${icon('external')}${armory.direct?'Charakter-Armory':'Gilden-Armory'}</a><button class="btn" data-action="close">Schließen</button></div>`);
+  const professions=rosterProfessionPresentation(p);
+  openModal(p.character,`<div class="flexChips" style="margin-bottom:15px">${roleBadge(p.role)}${rankBadge(p.guildPosition)}</div><dl class="detailGrid">${keys.map(k=>`<div><dt>${fieldLabels[k]}</dt>${k==='prof1'?rosterProfessionCell(p,0,professions[0],true):k==='prof2'?rosterProfessionCell(p,1,professions[1],true):`<dd>${k==='destination'?(p[k]==='active'?'Aktiver Kader':'Pause / Reserve'):value(p[k])}</dd>`}</div>`).join('')}</dl><div class="formActions"><a class="btn guildArmoryLink" href="${esc(armory.href)}" target="_blank" rel="noopener noreferrer">${icon('external')}${armory.direct?'Charakter-Armory':'Gilden-Armory'}</a><button class="btn" data-action="close">Schließen</button></div>`);
 }
 function options(values, selected, unknownOption = false) {
   const options=unknownOption?['Unbekannt',...values]:values;

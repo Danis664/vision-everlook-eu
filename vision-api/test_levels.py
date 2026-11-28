@@ -342,6 +342,26 @@ class LevelsCacheTests(unittest.TestCase):
         self.assertEqual(result["comparison"]["status"], "different")
         self.assertEqual(result["comparison"]["level"], 40)
 
+    def test_wowhead_professions_are_published_by_existing_comparison(self):
+        def lookup(character):
+            payload = found(character)
+            payload["character"]["skills"] = {"164": 260, "185": 1, "186": 300}
+            payload["character"]["skillMax"] = {"164": 300, "185": 75, "186": 300}
+            return payload
+
+        h = Harness(wowhead=lookup)
+        result = h.ready()["levels"]["p1"]
+        self.assertEqual(result["level"], 60)
+        self.assertEqual(result["comparison"]["status"], "match")
+        self.assertEqual(result["comparison"]["professions"], [
+            {"name": "Schmiedekunst", "skill": 260, "maxSkill": 300},
+            {"name": "Bergbau", "skill": 300, "maxSkill": 300},
+        ])
+        self.assertEqual(h.wowhead_calls, [("Zuku", "Vision")])
+        self.assertNotIn("professions", h.players[0])
+        h.players[0]["character"] = "Other Player"
+        self.assertNotIn("professions", h.snapshot()["levels"]["p1"]["comparison"])
+
     def test_wowhead_not_found_keeps_blizzard_value_and_no_zero(self):
         h = Harness(wowhead=lambda _: {"status": "notFound"})
         result = h.ready()["levels"]["p1"]
@@ -443,6 +463,32 @@ class SourceParserTests(unittest.TestCase):
         self.assertEqual(timestamp(result["sourceUpdatedAt"]), 1795821682)
         self.assertNotEqual(result["checkedAt"], result["sourceUpdatedAt"])
 
+    def test_wowhead_invalid_profession_fields_do_not_affect_level_comparison(self):
+        character = member()
+        for skills in (
+            None, [], {}, {"129": 53, "185": 150, "356": 172}, {"164": 0},
+            {"164": 250, "182": False}, {"164": "250"}, {"164": -1},
+            {"164": 250, "182": 210, "186": 300},
+        ):
+            with self.subTest(skills=skills):
+                payload = found(character)
+                payload["character"]["skills"] = skills
+                result = server.parse_wowhead_result(payload, character, NOW)
+                self.assertEqual(result["status"], "match")
+                self.assertNotIn("professions", result)
+
+    def test_wowhead_profession_skill_does_not_require_a_valid_maximum(self):
+        character = member()
+        for maximum in (None, 75, True, "150"):
+            with self.subTest(maximum=maximum):
+                payload = found(character)
+                payload["character"]["skills"] = {"164": 0, "186": 117}
+                payload["character"]["skillMax"] = {"186": maximum}
+                result = server.parse_wowhead_result(payload, character, NOW)
+                self.assertEqual(result["professions"], [
+                    {"name": "Bergbau", "skill": 117, "maxSkill": None},
+                ])
+
     def test_wowhead_rejects_wrong_name_surname_region_and_environment(self):
         character = member("Styæ", "Venenum", 38)
         cases = []
@@ -463,9 +509,11 @@ class SourceParserTests(unittest.TestCase):
         cases.append(bad)
         for payload in cases:
             with self.subTest(payload=payload):
+                payload["character"]["skills"] = {"164": 260, "186": 300}
                 result = server.parse_wowhead_result(payload, character, NOW)
                 self.assertEqual(result["status"], "unavailable")
                 self.assertIsNone(result["level"])
+                self.assertNotIn("professions", result)
 
     def test_wowhead_accepts_equivalent_nfc_without_removing_accents(self):
         character = member("Baggl", "Bärenherz", 41)

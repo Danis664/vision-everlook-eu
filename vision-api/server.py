@@ -200,6 +200,18 @@ BLIZZARD_LEVEL_ENDPOINT = "https://worldofwarcraft.blizzard.com/de-de/graphql"
 BLIZZARD_GUILD_URL = "https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/guild/vision"
 BLIZZARD_CHARACTER_BASE = "https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/character/"
 WOWHEAD_LEVEL_ENDPOINT = "https://www.wowhead.com/forever/saved-characters/lookup"
+# Forever's nine primary profession skill-line IDs. Secondary skills are separate.
+WOWHEAD_PRIMARY_PROFESSIONS = {
+    "164": "Schmiedekunst",
+    "165": "Lederverarbeitung",
+    "171": "Alchemie",
+    "182": "Kräuterkunde",
+    "186": "Bergbau",
+    "197": "Schneiderei",
+    "202": "Ingenieurskunst",
+    "333": "Verzauberkunst",
+    "393": "Kürschnerei",
+}
 BLIZZARD_LEVEL_HEADERS = {
     "Accept": "application/graphql-response+json,application/json;q=0.9",
     "Content-Type": "application/json",
@@ -380,6 +392,29 @@ def _level_unavailable(reason, checked_at=None):
     return result
 
 
+def _wowhead_professions(character):
+    skills = character.get("skills")
+    if not isinstance(skills, dict):
+        return None
+    maxima = character.get("skillMax")
+    if not isinstance(maxima, dict):
+        maxima = {}
+    professions = []
+    for skill_id, name in WOWHEAD_PRIMARY_PROFESSIONS.items():
+        skill = skills.get(skill_id, 0)
+        if type(skill) is int and skill == 0:
+            continue
+        if not _level_valid_number(skill):
+            return None
+        maximum = maxima.get(skill_id)
+        professions.append({
+            "name": name,
+            "skill": skill,
+            "maxSkill": maximum if _level_valid_number(maximum) and maximum >= skill else None,
+        })
+    return professions if 1 <= len(professions) <= 2 else None
+
+
 def parse_wowhead_result(payload, member, checked_at):
     if not isinstance(payload, dict):
         raise LevelSourceError("invalid_response", stop_batch=True)
@@ -416,12 +451,16 @@ def parse_wowhead_result(payload, member, checked_at):
             source_updated = _level_iso(value)
             if source_updated is not None:
                 break
-    return {
+    result = {
         "status": "match" if level == member["level"] else "different",
         "level": level,
         "checkedAt": _level_iso(checked_at),
         "sourceUpdatedAt": source_updated,
     }
+    professions = _wowhead_professions(character)
+    if professions is not None:
+        result["professions"] = professions
+    return result
 
 
 class LevelsService:
