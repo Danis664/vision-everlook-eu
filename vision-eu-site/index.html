@@ -1080,23 +1080,31 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 </style>
 <meta name="vision-guides-version" content="2026-09-20-warcraft-v1">
 <style id="vision-roster-levels">
-/* Armory levels are read-only and share the same compact track in every roster grid. */
+/* Armory levels share the same compact track in every roster grid. */
 .memberRow>.levelCell{display:flex;align-items:center;justify-content:center;padding:7px 3px!important;min-width:0;overflow:hidden}
-.levelBadge{display:inline-flex;align-items:center;justify-content:center;gap:3px;max-width:100%;min-width:0;color:#e9d69d;vertical-align:middle;white-space:nowrap;font:700 11px/1.2 var(--sans),Arial,sans-serif;font-variant-numeric:tabular-nums}
-.levelIcon{position:relative;display:inline-grid;place-items:center;flex:0 0 18px;width:18px;height:18px;border-radius:3px;overflow:hidden;background:#263d45;color:#d2bd77;box-shadow:0 0 0 1px #b8995866}
-.levelIcon>svg{width:13px;height:13px}
-.levelIcon>img{position:absolute;inset:0;display:block;width:18px;height:18px;object-fit:cover}
-.levelValue{font:inherit;min-width:12px;text-align:center}
-.levelCell .levelValue{font-size:11px!important;line-height:1.2!important}
-.levelBadge[data-level-state="pending"],.levelBadge[data-level-state="unavailable"],.levelBadge[data-level-state="not_found"],.levelBadge[data-level-state="ambiguous"],.levelBadge[data-level-state="missing_name"]{color:#9cb2b8}
-.levelBadge.is-stale{color:#c8b589}
+.levelBadge{
+  display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;
+  min-width:38px;min-height:28px;max-width:100%;padding:2px 3px;
+  border:1px solid #8e764c;border-radius:5px;
+  background:linear-gradient(180deg,#252927,#121b20);color:#f2e7ca;
+  box-shadow:inset 0 1px 0 #f0d5971f;
+  font:800 19px/1 var(--sans),Arial,sans-serif;font-variant-numeric:tabular-nums;
+  text-align:center;vertical-align:middle;white-space:nowrap;
+}
+.levelBadge[data-level-value="60"]{
+  border-color:#dbb65e;background:linear-gradient(180deg,#47351d,#271d11);color:#ffe096;
+  box-shadow:inset 0 1px 0 #ffe3a35c,0 0 6px #c8983229;
+}
+.levelBadge[data-level-value="…"],.levelBadge[data-level-value="—"]{
+  border-color:#657171;color:#a9b8bb;font-size:14px;
+}
+.levelBadge.is-stale{border-style:dashed}
 .statusLine .levelStatus{color:#9fb9bf;min-width:0}
 @media(max-width:720px){
   .mobileRosterRank{display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:118px}
-  .mobileLevelBadge{justify-content:flex-end;align-self:flex-end;gap:4px;padding:1px 4px;border:1px solid #b8995840;border-radius:4px;background:#0a2330;font-size:10px;max-width:100%;box-sizing:border-box}
-  .mobileLevelBadge .levelIcon{flex-basis:16px;width:16px;height:16px}
-  .mobileLevelBadge .levelIcon>img{width:16px;height:16px}
+  .mobileLevelBadge{min-width:32px;min-height:26px;font-size:17px}
 }
+.levelBadge[data-level-value="1000"]{font-size:16px}
 </style>
 </head>
 <body data-theme="vision-epic-reference">
@@ -1318,7 +1326,6 @@ function rosterDetailsButton(p,className='rosterDetailsButton'){
 }
 
 // Level lookups never become roster fields or write requests.
-const ROSTER_LEVEL_ICON='https://wow.zamimg.com/images/wow/icons/small/achievement_level_60.jpg';
 const LEVEL_POLL_MS=60000;
 const levelState={status:'pending',loaded:false,failed:false,checkedAt:null,nextUpdateAt:null,refreshSeconds:900,entries:Object.create(null)};
 let levelPollingStarted=false,levelPollTimer=0,levelRequestInFlight=false,levelFailureCount=0;
@@ -1376,7 +1383,7 @@ function levelPresentation(p,character=p?.character){
 }
 function rosterLevelBadge(p,extraClass=''){
   const view=levelPresentation(p);
-  return `<span class="levelBadge ${esc(extraClass)}${view.stale?' is-stale':''}"${p?` data-level-id="${esc(p.id)}"`:''} data-level-name-key="${esc(view.nameKey)}" data-level-state="${esc(view.status)}" role="img" aria-label="${esc(view.title)}" title="${esc(view.title)}"><span class="levelIcon" aria-hidden="true">${icon('star')}<img src="${ROSTER_LEVEL_ICON}" width="18" height="18" loading="lazy" decoding="async" alt="" onerror="this.remove()"></span><b class="levelValue">${esc(view.value)}</b></span>`;
+  return `<span class="levelBadge ${esc(extraClass)}${view.stale?' is-stale':''}"${p?` data-level-id="${esc(p.id)}"`:''} data-level-name-key="${esc(view.nameKey)}" data-level-state="${esc(view.status)}" data-level-value="${esc(view.value)}" role="img" aria-label="${esc(view.title)}" title="${esc(view.title)}"><span class="levelValue">${esc(view.value)}</span></span>`;
 }
 function rosterLevelCell(p){return `<div class="levelCell">${rosterLevelBadge(p)}</div>`;}
 function levelStatusPresentation(){
@@ -1399,6 +1406,7 @@ function updateLevelBadgeNode(node,p,character){
   if(value&&value.textContent!==view.value)value.textContent=view.value;
   node.dataset.levelNameKey=view.nameKey;
   node.dataset.levelState=view.status;
+  node.dataset.levelValue=view.value;
   node.classList.toggle('is-stale',view.stale);
   node.title=view.title;
   node.setAttribute('aria-label',view.title);
