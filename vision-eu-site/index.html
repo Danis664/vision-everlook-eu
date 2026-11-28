@@ -2400,6 +2400,9 @@ body.dungeonPageActive .frameOrnament { display: block; }
 }
 .dn-dungeonPinLayer .dn-portalStem circle { fill:#ecd4a1; }
 .dn-worldPinLayer[data-detail=false] .dn-portalLeader { stroke-opacity:.62; }
+
+.dn-viewport[data-view=world].is-direct-zoom-target:not([data-dragging=true]) { cursor:zoom-in; }
+.dn-maptools > button[data-dn-zoom-back] img { display:block; width:22px; height:22px; pointer-events:none; }
 </style>
 </head>
 <body data-theme="vision-epic-reference">
@@ -3578,7 +3581,9 @@ const dungeonNavigator = (() => {
   const view={region:'all',type:'all',query:'',selected:'',tab:'route',mode:'world',floor:0,boss:null,mob:null,faction:'horde',route:true,detours:false,mobs:false,reference:false,terrain:false,arrival:false};
   const camera = {x:0,y:0,scale:1,min:1};
   const detailImages=new Map();
-  let worldDetail,zoneShortcut,fitPortals,worldFocus=null;
+  let worldDetail,zoneShortcut,fitPortals,zoomBack,worldFocus=null,directArea=null;
+  const mapHistory=[];
+  let hoverTimer=0,hoveredArea='';
   let host,observer,viewport,scene,tiles,pinLayer,worldPinLayer,dungeonPinLayer,mobLayer,cluster,detail,results,floorPicker,floorOptions,status,routeLayer,lootPanel;
   let groups=[],worldPins=[],dungeonPins=[],mobGroups=new Map(),pinSignature='',worldCamera=null,zoomMotion=null,panFrame=0,paintTimer=0;
 
@@ -3642,7 +3647,7 @@ const dungeonNavigator = (() => {
       </div>
       <div class="dn-stage">
         <div class="dn-map">
-          <div class="dn-viewport" tabindex="0" aria-label="Dungeon-Karte. Mit Pfeiltasten verschieben, mit Plus oder Minus zoomen, mit Bild auf und ab die Ebene wechseln.">
+          <div class="dn-viewport" tabindex="0" aria-label="Dungeon-Karte. Klick oder Tipp auf ein Gebiet zoomt direkt hinein. Mit Pfeiltasten verschieben, mit Plus oder Minus zoomen, mit Bild auf und ab die Ebene wechseln.">
             <div class="dn-scene"><div class="dn-mapTiles"></div><div class="dn-routeLayer"></div><div class="dn-mobLayer" aria-label="Gegner"></div><div class="dn-pinLayer" aria-label="Kartenpunkte"></div></div>
             <div class="dn-worldPinLayer" aria-label="Dungeonportale"></div>
             <div class="dn-dungeonPinLayer" aria-label="Instanzpunkte" hidden></div>
@@ -3651,6 +3656,7 @@ const dungeonNavigator = (() => {
             <button type="button" class="dn-zoneShortcut" data-dn-open-zone hidden></button>
             <button type="button" class="dn-fitPortals" data-dn-fit-portals hidden>Portale anzeigen</button>
             <div class="dn-maptools" aria-label="Kartensteuerung" role="group">
+              <button type="button" data-dn-zoom-back title="Eine Kartenansicht zurück" aria-label="Eine Kartenansicht zurück" hidden><img src="${extra.floorArrows.previous.normal}" alt="" draggable="false"></button>
               <button type="button" data-dn-zoom="in" title="Vergrößern" aria-label="Vergrößern">${icon('plus')}</button>
               <button type="button" data-dn-zoom="out" title="Verkleinern" aria-label="Verkleinern"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
               <button type="button" data-dn-zoom="reset" title="Karte zentrieren" aria-label="Karte zentrieren">${icon('target')}</button>
@@ -4014,6 +4020,11 @@ const dungeonNavigator = (() => {
         if(map.role==='zone'&&distance*scale<wh*.28)nearby.push(detail);
       }
     }
+    if(directArea){
+      const map=world.maps[directArea];
+      const frame=frameForArea(map);
+      if(frame)chosen={key:directArea,map,frame};
+    }
     if(warmOnly){if(chosen)detailImage(chosen.map.image);return;}
     if(!chosen||level<minimum){
       if(chosen)detailImage(chosen.map.image);
@@ -4060,7 +4071,7 @@ const dungeonNavigator = (() => {
       const replacing=root.dataset.zone!==undefined;
       root.replaceChildren(...images);
       root.dataset.zone=signature;
-      if(motionAllowed.matches)images.at(-1).animate([{opacity:replacing ? .48 : 0},{opacity:1}],{duration:130,easing:'ease-out'});
+      if(motionAllowed.matches&&!directArea)images.at(-1).animate([{opacity:replacing ? .48 : 0},{opacity:1}],{duration:130,easing:'ease-out'});
       displayShortcut();
     };
     if(current.ready)show();
@@ -4205,10 +4216,12 @@ const dungeonNavigator = (() => {
     const changed=sceneKey!==nextKey;
     if(changed){
       stopMotion();
-      if(sceneKey.startsWith('world/'))worldCamera={region:sceneKey.slice(6),x:camera.x,y:camera.y,scale:camera.scale,focus:worldFocus};
+      clearTimeout(hoverTimer);hoveredArea='';viewport.classList.remove('is-direct-zoom-target');
+      if(sceneKey.startsWith('world/'))worldCamera={region:sceneKey.slice(6),x:camera.x,y:camera.y,scale:camera.scale,focus:worldFocus,directArea};
       tiles.replaceChildren();
       resetWorldDetails();
       worldFocus=null;
+      directArea=null;
       pinLayer.replaceChildren();
       dungeonPinLayer.replaceChildren();delete dungeonPinLayer.dataset.floor;dungeonPins=[];
       mobLayer.replaceChildren();
@@ -4314,6 +4327,8 @@ const dungeonNavigator = (() => {
   }
   function switchRegion(region){
     if(!Object.hasOwn(world.maps,region))return;
+    mapHistory.length=0;
+    clearTimeout(hoverTimer);hoveredArea='';
     if(view.region!==region)view.terrain=false;
     view.region=region;view.mode='world';view.boss=null;view.mob=null;view.arrival=false;
     syncMapControls();
@@ -4353,6 +4368,9 @@ const dungeonNavigator = (() => {
     scene.style.setProperty('--dn-inverse',1/camera.scale);
     host.querySelector('[data-dn-zoom="in"]').disabled=camera.scale>=maxZoom()-.001;
     host.querySelector('[data-dn-zoom="out"]').disabled=camera.scale<=camera.min+.001;
+    zoomBack.hidden=!activeWorld()||!mapHistory.length;
+    if(activeWorld()&&directArea)viewport.dataset.directArea=directArea;
+    else delete viewport.dataset.directArea;
     if(activeWorld()){
       if((!zoomMotion&&!viewport.dataset.dragging)||zoomChanged)drawWorldDetails();
       if(zoomChanged||worldPinLayer.dataset.detail!==String(showWorldNames()))showPins();
@@ -4407,10 +4425,12 @@ const dungeonNavigator = (() => {
     camera.min = Math.min(area.width/width,area.height/height);
     if(restore&&worldCamera?.region===view.region){
       worldFocus=worldCamera.focus;
+      directArea=worldCamera.directArea;
       moveCamera({...worldCamera,scale:Math.max(camera.min,worldCamera.scale)},false);
       return;
     }
     worldFocus=null;
+    directArea=null;
     const floor=activeWorld()?null:activeFloor();
     const target={scale:camera.min,x:0,y:0};
     if(floor?.kind==='minimap'){
@@ -4432,7 +4452,10 @@ const dungeonNavigator = (() => {
     const scale=Math.max(camera.min,Math.min(maxZoom(),(pending?.target||camera.scale)*factor));
     if(Math.abs(scale-(pending?.target||camera.scale))<.00001)return;
     const ax=(centerX-camera.x)/camera.scale,ay=(centerY-camera.y)/camera.scale;
-    if(focus&&activeWorld())worldFocus=[width/2+ax,height/2+ay];
+    if(focus&&activeWorld()){
+      directArea=null;
+      worldFocus=[width/2+ax,height/2+ay];
+    }
     cluster.hidden=true;
     if(!smooth||!motionAllowed.matches){
       if(zoomMotion)stopMotion();
@@ -4458,6 +4481,60 @@ const dungeonNavigator = (() => {
       if(!done)motion.frame=requestAnimationFrame(tick);
     };
     motion.frame=requestAnimationFrame(tick);
+  }
+  function frameForArea(map){
+    const direct=map.frames?.[view.region];
+    if(direct)return direct;
+    const current=world.maps[view.region];
+    if(map.role!=='city'||current.role!=='zone'||map.continent!==current.continent)return null;
+    const basis=current.frames?.all,target=map.frames?.all;
+    if(!basis||!target)return null;
+    const [left,top,right,bottom]=basis;
+    const [a,b,c,d]=target;
+    if((a+c)/2<left||(a+c)/2>right||(b+d)/2<top||(b+d)/2>bottom)return null;
+    const x=n=>(n-left)*width/(right-left),y=n=>(n-top)*height/(bottom-top);
+    return [x(a),y(b),x(c),y(d)];
+  }
+  function mapZoomTarget(screenX,screenY){
+    if(!activeWorld())return null;
+    const x=width/2+(screenX-camera.x)/camera.scale,y=height/2+(screenY-camera.y)/camera.scale;
+    if(x<0||y<0||x>width||y>height)return null;
+    const w=viewport.clientWidth,h=viewport.clientHeight;
+    const chooseCity=Boolean(directArea)||!Object.hasOwn(regions,view.region);
+    let best;
+    for(const [key,map] of zones){
+      const frame=frameForArea(map);
+      if(!frame)continue;
+      const [left,top,right,bottom]=frame,areaWidth=right-left,areaHeight=bottom-top;
+      const u=(x-left)/areaWidth,v=(y-top)/areaHeight;
+      const margin=map.role==='city' ? .25 : 0;
+      if(u<margin||u>1-margin||v<margin||v>1-margin)continue;
+      const scale=Math.min(maxZoom(),Math.min((w-22)/areaWidth,(h-30)/areaHeight));
+      if(scale<=camera.scale*1.05)continue;
+      const score=Math.hypot(u-.5,v-.5)+(map.role==='city'&&!chooseCity?1:0);
+      if(!best||score<best.score)best={key,map,score,scale,x:(left+right)/2,y:(top+bottom)/2};
+    }
+    if(best)return best;
+    if(Object.hasOwn(regions,view.region)||camera.scale>=maxZoom()-.001)return null;
+    const scale=Math.min(maxZoom(),camera.scale*1.8);
+    return {scale,x,y,screenX,screenY};
+  }
+  function jumpToArea(target){
+    mapHistory.push({scale:camera.scale,x:camera.x,y:camera.y,focus:worldFocus,directArea});
+    if(mapHistory.length>16)mapHistory.shift();
+    directArea=target.key||null;
+    worldFocus=[target.x,target.y];
+    cluster.hidden=true;
+    moveCamera({scale:target.scale,x:(target.screenX??0)+(width/2-target.x)*target.scale,
+      y:(target.screenY??0)+(height/2-target.y)*target.scale},false);
+  }
+  function backOnMap(){
+    if(!activeWorld()||!mapHistory.length)return false;
+    const previous=mapHistory.pop();
+    worldFocus=previous.focus;directArea=previous.directArea;
+    cluster.hidden=true;
+    moveCamera({...previous,scale:Math.max(camera.min,previous.scale)},false);
+    return true;
   }
   function copyCoordinates(dungeon,button) {
     if (!dungeon?.coordinates) return;
@@ -4488,7 +4565,8 @@ const dungeonNavigator = (() => {
       if (dnPick) {pick(dnPick);viewport.focus({preventScroll:true});if(matchMedia('(max-width:720px)').matches&&!cluster.contains(button))viewport.scrollIntoView({block:'nearest',behavior:'instant'});}
       else if (dnRegion) switchRegion(dnRegion);
       else if(button.dataset.dnOpenZone){switchRegion(button.dataset.dnOpenZone);viewport.focus({preventScroll:true});}
-      else if(button.hasAttribute('data-dn-fit-portals')){resetCamera();viewport.focus({preventScroll:true});}
+      else if(button.hasAttribute('data-dn-zoom-back')){backOnMap();viewport.focus({preventScroll:true});}
+      else if(button.hasAttribute('data-dn-fit-portals')){mapHistory.length=0;resetCamera();viewport.focus({preventScroll:true});}
       else if(button.hasAttribute('data-dn-arrival'))showArrival(byId.get(view.selected));
       else if(button.hasAttribute('data-dn-show-results')){
         const heading=host.querySelector('#dn-results-title');
@@ -4537,7 +4615,7 @@ const dungeonNavigator = (() => {
       }
       else if(button.hasAttribute('data-dn-route-toggle')){view.route=!view.route;refreshMode();floorOptions.querySelector('[data-dn-route-toggle]')?.focus({preventScroll:true});}
       else if(button.hasAttribute('data-dn-detours-toggle')){view.detours=!view.detours;refreshMode();floorOptions.querySelector('[data-dn-detours-toggle]')?.focus({preventScroll:true});}
-      else if (dnZoom==='reset') {cluster.hidden=true;resetCamera(false,true);}
+      else if (dnZoom==='reset') {cluster.hidden=true;mapHistory.length=0;resetCamera(false,true);}
       else if (dnZoom) zoomAt(dnZoom==='in'?1.25:1/1.25);
       else if (button.hasAttribute('data-dn-copy')) copyCoordinates(byId.get(view.selected),button);
     });
@@ -4545,6 +4623,10 @@ const dungeonNavigator = (() => {
       const box=viewport.getBoundingClientRect();
       return [x-box.left-viewport.clientWidth/2,y-box.top-viewport.clientHeight/2];
     }
+    const mapBackground=target=>!target.closest('button,a,input,select,.dn-cluster,.dn-floorPicker');
+    viewport.addEventListener('contextmenu',event=>{
+      if(mapBackground(event.target)&&backOnMap())event.preventDefault();
+    });
     viewport.addEventListener('wheel',event=>{
       if(scene.hidden||event.target.closest('.dn-cluster')||Math.abs(event.deltaX)>Math.abs(event.deltaY)||!event.deltaY)return;
       const scale=camera.scale;
@@ -4557,11 +4639,12 @@ const dungeonNavigator = (() => {
       zoomAt(Math.exp(-delta),...anchor(event.clientX,event.clientY),true,notch);
     },{passive:false});
     viewport.addEventListener('dblclick',event=>{
-      if(scene.hidden||event.target.closest('button,select,.dn-cluster'))return;
+      if(activeWorld()||scene.hidden||event.target.closest('button,select,.dn-cluster'))return;
       zoomAt(event.shiftKey?1/1.25:1.25,...anchor(event.clientX,event.clientY),true);
     });
     viewport.addEventListener('keydown',event=>{
       if(event.target!==viewport)return;
+      if(event.key==='Escape'&&backOnMap()){event.preventDefault();return;}
       if(!activeWorld()&&['PageUp','PageDown'].includes(event.key)){
         event.preventDefault();
         const direction=event.key==='PageUp'?-1:1;
@@ -4569,8 +4652,12 @@ const dungeonNavigator = (() => {
       }
       if(scene.hidden)return;
       const move={ArrowLeft:[38,0],ArrowRight:[-38,0],ArrowUp:[0,38],ArrowDown:[0,-38]}[event.key];
-      if(move){event.preventDefault();stopMotion();worldFocus=null;camera.x+=move[0];camera.y+=move[1];schedulePaint();scheduleMarkers();}
-      else if(['+','=','-','0'].includes(event.key)){event.preventDefault();if(event.key==='0')resetCamera(false,true);else zoomAt(event.key==='-'?1/1.25:1.25);}
+      if(move){event.preventDefault();stopMotion();worldFocus=null;directArea=null;camera.x+=move[0];camera.y+=move[1];schedulePaint();scheduleMarkers();}
+      else if(['+','=','-','0'].includes(event.key)){
+        event.preventDefault();
+        if(event.key==='0'){mapHistory.length=0;resetCamera(false,true);}
+        else zoomAt(event.key==='-'?1/1.25:1.25);
+      }
     });
     const pointers=new Map();
     let moved=false,pinch=false,pinchStart=null,lastDrag=-Infinity;
@@ -4581,12 +4668,20 @@ const dungeonNavigator = (() => {
     viewport.addEventListener('click',event=>{
       if(event.target.closest('.dn-pin,.dn-bossPoint,.dn-mapExit,.dn-entrancePoint,.dn-mobPoint')&&performance.now()-lastDrag<260){
         event.preventDefault();event.stopPropagation();
+        return;
       }
+      if(!activeWorld()||event.detail!==1||!mapBackground(event.target)||performance.now()-lastDrag<260)return;
+      const target=mapZoomTarget(...anchor(event.clientX,event.clientY));
+      if(target){clearTimeout(hoverTimer);hoveredArea='';jumpToArea(target);}
     },true);
     viewport.addEventListener('pointerdown',event=>{
       if(scene.hidden||event.button!==0||event.target.closest('.dn-maptools,.dn-viewSwitch,.dn-floorPicker,.dn-cluster,.dn-zoneShortcut,.dn-fitPortals'))return;
       const marker=!!event.target.closest('.dn-pin,.dn-bossPoint,.dn-mapExit,.dn-entrancePoint,.dn-mobPoint');
       if(marker&&event.pointerType!=='touch')return;
+      if(!marker&&event.pointerType==='touch'&&mapBackground(event.target)){
+        const target=mapZoomTarget(...anchor(event.clientX,event.clientY));
+        if(target?.map)detailImage(target.map.image);
+      }
       if(!pointers.size){
         if(event.pointerType==='mouse'&&zoomMotion?.anchor){
           const [centerX,centerY]=anchor(event.clientX,event.clientY);
@@ -4605,13 +4700,23 @@ const dungeonNavigator = (() => {
     });
     viewport.addEventListener('pointermove',event=>{
       const old=pointers.get(event.pointerId);
-      if(!old)return;
+      if(!old){
+        if(event.pointerType!=='mouse'||pointers.size)return;
+        const target=activeWorld()&&mapBackground(event.target)?mapZoomTarget(...anchor(event.clientX,event.clientY)):null;
+        viewport.classList.toggle('is-direct-zoom-target',Boolean(target));
+        const key=target?.key||'';
+        if(key!==hoveredArea){
+          clearTimeout(hoverTimer);hoveredArea=key;
+          if(target?.map)hoverTimer=setTimeout(()=>detailImage(target.map.image),65);
+        }
+        return;
+      }
       const point={...old,x:event.clientX,y:event.clientY};
       if(pointers.size===1){
         if(!moved&&Math.hypot(point.x-old.x,point.y-old.y)<4)return;
         if(!moved&&old.marker)viewport.setPointerCapture(event.pointerId);
         moved=true;viewport.dataset.dragging='true';cluster.hidden=true;
-        worldFocus=null;
+        worldFocus=null;directArea=null;
         pointers.set(event.pointerId,point);
         if(zoomMotion?.anchor){
           const [centerX,centerY]=anchor(point.x,point.y);
@@ -4622,7 +4727,7 @@ const dungeonNavigator = (() => {
         pointers.set(event.pointerId,point);
         const {pivot:[x,y],distance}=gesture();
         const scale=Math.max(camera.min,Math.min(maxZoom(),pinchStart.scale*distance/pinchStart.distance));
-        if(activeWorld())worldFocus=[width/2+pinchStart.x,height/2+pinchStart.y];
+        if(activeWorld()){directArea=null;worldFocus=[width/2+pinchStart.x,height/2+pinchStart.y];}
         cluster.hidden=true;
         Object.assign(camera,clampPose({scale,x:x-pinchStart.x*scale,y:y-pinchStart.y*scale}));
         schedulePaint();scheduleMarkers();
@@ -4635,6 +4740,7 @@ const dungeonNavigator = (() => {
       if(!pointers.size){delete viewport.dataset.dragging;if(moved||pinch)scheduleMarkers();}
     };
     for(const event of ['pointerup','pointercancel','lostpointercapture'])viewport.addEventListener(event,release);
+    viewport.addEventListener('pointerleave',()=>{clearTimeout(hoverTimer);hoveredArea='';viewport.classList.remove('is-direct-zoom-target');});
   }
   function mount(root) {
     if (host?.isConnected) {
@@ -4652,6 +4758,7 @@ const dungeonNavigator = (() => {
     tiles=host.querySelector('.dn-mapTiles');routeLayer=host.querySelector('.dn-routeLayer');
     zoneShortcut=host.querySelector('.dn-zoneShortcut');
     fitPortals=host.querySelector('.dn-fitPortals');
+    zoomBack=host.querySelector('[data-dn-zoom-back]');
     mobLayer=host.querySelector('.dn-mobLayer');lootPanel=host.querySelector('.dn-lootPanel');
     floorPicker=host.querySelector('.dn-floorPicker');floorOptions=host.querySelector('.dn-floorOptions');status=host.querySelector('.dn-mapStatus');
     host.querySelector('#dn-type').value=view.type;
@@ -4671,6 +4778,7 @@ const dungeonNavigator = (() => {
     observer?.disconnect();
     stopMotion();
     resetWorldDetails();
+    clearTimeout(hoverTimer);hoveredArea='';mapHistory.length=0;directArea=null;
     observer=null;host=null;sceneKey='';worldCamera=null;
   }
   return {mount,unmount};
