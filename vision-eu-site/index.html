@@ -2004,6 +2004,7 @@ body.dungeonPageActive .frameOrnament { display: block; }
 }
 .dn-key-entry::before { width:7px; height:7px; border:0; border-radius:50%; background:#8cdbba; }
 .dn-key-detour::before { border-top-style:dashed; border-color:#c5d3e1; }
+.dn-entryBadge { left:calc(50% + var(--dn-entry-shift,0px)); }
 .dn-bossPoint {
   width:40px;
   height:40px;
@@ -3612,10 +3613,17 @@ const dungeonNavigator = (() => {
     }
     return arrows;
   }
-  function layoutTransitions(floor){
-    if(!floor.transitions.length)return;
+  function layoutDungeonMarkers(floor){
     const roomWidth=viewport.clientWidth,roomHeight=viewport.clientHeight;
     const screenPoint=(x,y)=>[(x-.5)*width*camera.scale+roomWidth/2+camera.x,(y-.5)*height*camera.scale+roomHeight/2+camera.y];
+    if(floor.entrance){
+      const badge=pinLayer.querySelector('.dn-entryBadge');
+      const [x]=screenPoint(...floor.entrance.at);
+      const half=badge.offsetWidth/2;
+      const center=Math.max(half+6,Math.min(roomWidth-half-6,x));
+      badge.style.setProperty('--dn-entry-shift',center-x+'px');
+    }
+    if(!floor.transitions.length)return;
     const occupied=floor.bosses.map(boss=>{
       const [x,y]=screenPoint(boss.x,boss.y);
       return boss.kind==='summon'?[x-26,y-18]:[x,y];
@@ -3666,7 +3674,7 @@ const dungeonNavigator = (() => {
     const entrance=floor.entrance;
     const marker=entrance?`<button type="button" class="dn-entrancePoint" data-dn-entrance aria-label="${esc(entrance.label)}" title="${esc(entrance.label)}" style="left:${entrance.at[0]*100}%;top:${entrance.at[1]*100}%"><img class="dn-markerGlyph" src="${extra.markerArt.entrance}" alt="" draggable="false"><span class="dn-entryBadge" aria-hidden="true">${esc(entrance.label)}</span></button>`:'';
     pinLayer.innerHTML=bosses.concat(transitions).join('')+marker;
-    layoutTransitions(floor);
+    layoutDungeonMarkers(floor);
     drawMobLayer(floor);
   }
   function refreshMode(forceReset=false) {
@@ -3792,7 +3800,7 @@ const dungeonNavigator = (() => {
     }else{
       const floor=activeFloor();
       if(floor?.image){
-        layoutTransitions(floor);
+        layoutDungeonMarkers(floor);
         if(zoomChanged)drawMobLayer(floor);
       }
     }
