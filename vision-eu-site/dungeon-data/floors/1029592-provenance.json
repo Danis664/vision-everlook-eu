@@ -1,0 +1,238 @@
+{
+  "floor": 1029592,
+  "filename": "1029592.webp",
+  "format": "WEBP",
+  "width": 1002,
+  "height": 668,
+  "art": "Original Blizzard Entertainment minimap imagery, composed from the EzWoW WMO room tile layouts and registered to the FDR route coordinate frame.",
+  "tileSource": "https://github.com/ezwow-addons/EzWoW-DungeonRouteGuide/blob/b81ba9ce16c494d02a7fc518e716cc34da19592c/Data/MinimapData.lua",
+  "textureSource": "https://forever.rexas.tools/api/db2/WMOMinimapTexture?b=wowf&q=18950&limit=1000",
+  "wmoFileDataID": 7116370,
+  "nativeTileCount": 10,
+  "clientTextureFileDataIds": {
+    "8112765": {
+      "group": 35,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "1c7e0b0aae9518b0434838d657e7ddc16ec85d3b0fc37db38293e0520c62c9b3"
+    },
+    "8112783": {
+      "group": 40,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "54f009289e874312e4eb8422e64160ae6558742074fe19efc23c8ba1fb12c961"
+    },
+    "8112828": {
+      "group": 54,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "50624825fd0abaed5bb1142bcacd08d323f8b11f37447b0d69a24c81c4d230e2"
+    },
+    "8112832": {
+      "group": 55,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "c8ee3a39c1c27dbb93a53d1119e4820f827c02b84ff9c1a6fa48ea080ff4ba20"
+    },
+    "8112836": {
+      "group": 56,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "c4dd20018405870dd8c08ca22db6335a73fc9d995aa5b96e3d80a00ae91073d3"
+    },
+    "8112843": {
+      "group": 62,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "a74449f82bb7d134c48a0854719c93e9a26c1cabbee47bd7f84c2468338ee0dd"
+    },
+    "8112847": {
+      "group": 62,
+      "block": [
+        1,
+        0
+      ],
+      "sha256": "9e3d4fda196bf33eeb9a451d82f40e2a086babc83bf0fefff78add5d2a9f8220"
+    },
+    "8112851": {
+      "group": 63,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "c2a54addfa8a1f17932cd1861fa92d0d7ae74bc82132a8708269eb345e07b02c"
+    },
+    "8112855": {
+      "group": 63,
+      "block": [
+        0,
+        1
+      ],
+      "sha256": "b9ba203dd33cf81181e07e59d57cee91762e8f64fb5b43ca5799d01862415dbd"
+    },
+    "8112859": {
+      "group": 64,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "10a8bae3990aea9b8366961b5c4e7910063a0c246d2dd275f49d6124f82d75ba"
+    },
+    "8112863": {
+      "group": 64,
+      "block": [
+        0,
+        1
+      ],
+      "sha256": "8911d42e792ffe5b3fb7230b3a8c12e1460040c8ef431e612d8f8da2564866f7"
+    },
+    "8112867": {
+      "group": 65,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "9456abb65cfb5192cd0941f789ee8f4df7f09529233c7d4268e9b53666067732"
+    },
+    "8112871": {
+      "group": 65,
+      "block": [
+        0,
+        1
+      ],
+      "sha256": "20b5b0b3b84b9e49e91d9f1cbd695d32ef07a87a39f9b8f55195045f2a31009a"
+    },
+    "8112875": {
+      "group": 66,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "e50d0e6be11a5bcec06a6ed28800b515710e0399cebdf8b53a2e2cd0f37df515"
+    },
+    "8112903": {
+      "group": 77,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "a7346066689b31e9bb73414a0c20897b19214cd1b34770bf4c1b50cead4387e3"
+    },
+    "8112907": {
+      "group": 77,
+      "block": [
+        1,
+        0
+      ],
+      "sha256": "08bd6b6358591c5aae15a421efc763e8acabde08765d222e3b199b04edc900e0"
+    },
+    "8112911": {
+      "group": 77,
+      "block": [
+        0,
+        1
+      ],
+      "sha256": "b028071d8477040281146708b4cdb7ad82242df2a38b820f1810b73906f1a803"
+    },
+    "8112915": {
+      "group": 77,
+      "block": [
+        1,
+        1
+      ],
+      "sha256": "20f869d98fb78904785c4a50c1e254d8de6294fdad09abd2e7acbb4d684e9be2"
+    },
+    "8280014": {
+      "group": 60,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "64c044372a4750a73e7b8fb5d12e25d46787feb83d18b6a1ff6dd09681e27797"
+    },
+    "8280016": {
+      "group": 60,
+      "block": [
+        1,
+        0
+      ],
+      "sha256": "025d82a54e60a2c52b991f4f8a27eda0877a74896b70243483c9015e2fd4eda2"
+    },
+    "8280018": {
+      "group": 61,
+      "block": [
+        0,
+        0
+      ],
+      "sha256": "b2375b989146d38c616d2e14a45fac4e71073698e613ddf817d2739fa09ca9a4"
+    },
+    "8280020": {
+      "group": 61,
+      "block": [
+        0,
+        1
+      ],
+      "sha256": "c57ad38cdbb44dad979c7f1076f6b60f2d32815ddfa99736e7e9fbe14e26ff8a"
+    },
+    "8280022": {
+      "group": 62,
+      "block": [
+        0,
+        1
+      ],
+      "sha256": "135af61ddadc1b615816c1d9bf88bdc38d904ab2c2814cbf4bd16fa7a9d8bbbb"
+    }
+  },
+  "coordinateTransform": [
+    1,
+    0,
+    0,
+    1,
+    0,
+    0
+  ],
+  "registrationPixelErrorsOn1024Width": {
+    "north ring": 3.2291525855273897,
+    "middle ring": 0.8466037317808032,
+    "south ring": 2.580244668714977,
+    "Lyn's ritual room": 1.6881282720260748
+  },
+  "nativeToFDRFullFrame": [
+    0.4108056878298142,
+    0.8855334156699315,
+    69.53501396860202,
+    -0.8855334156699315,
+    0.4108056878298142,
+    616.5735184365733
+  ],
+  "routeCoverage": {
+    "main": [
+      38,
+      38
+    ],
+    "side": [
+      31,
+      34
+    ]
+  },
+  "referenceInteriorEntrance": [
+    0.3413,
+    0.6051
+  ],
+  "referenceInteriorEntranceSource": "https://wofwforever.com/en/dungeons/city-of-dalaran/",
+  "sha256": "53370423c6472b451a8351aadba7133c2296ffd4f67fc4f9005d7969f18bbb8d",
+  "credits": "https://github.com/ezwow-addons/EzWoW-DungeonRouteGuide/blob/b81ba9ce16c494d02a7fc518e716cc34da19592c/CREDITS.txt",
+  "layoutLicense": "https://github.com/ezwow-addons/EzWoW-DungeonRouteGuide/blob/b81ba9ce16c494d02a7fc518e716cc34da19592c/LICENSE-DATA.md"
+}
