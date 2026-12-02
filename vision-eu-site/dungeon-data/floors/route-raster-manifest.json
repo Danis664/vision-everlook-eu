@@ -1,0 +1,247 @@
+{
+  "build": "1.60.1.71139",
+  "fdrCommit": "fdc80043ead0784703a5d0636f509dbde5e0139c",
+  "projection": "https://github.com/Checkov23/ForeverDungeonRoutes/blob/fdc80043ead0784703a5d0636f509dbde5e0139c/ForeverDungeonRoutes/Data/Minimaps.lua",
+  "mapNotes": "https://github.com/Checkov23/ForeverDungeonRoutes/blob/fdc80043ead0784703a5d0636f509dbde5e0139c/ForeverDungeonRoutes/Data/DefaultRoutes.lua#L1572",
+  "textureSource": "https://forever.rexas.tools/api/file/<FileDataID>/raw?b=wowf&download=1",
+  "floors": {
+    "279": {
+      "filename": "279-forever-minimap.webp",
+      "width": 1002,
+      "height": 668,
+      "format": "WEBP",
+      "description": "Printed parchment omits the eastern Winding Chasm; Lord Pythas and Skum are in that cave in Forever.",
+      "coordinateTransform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "gameTextureHashes": {
+        "8111274": "c55c23f83abc9f5c83abce63be5e4ca470ec05d0724e05cf94fd38d461002467",
+        "8111279": "1ada70dd51e9877df9b7e24800c6f051cb08bf23bd8167741882c7d904990563",
+        "8111283": "258d1d57c4a18bfb1e87ae8bf2eabfafb37ac75b4d37891f406c3bb54897bec4",
+        "8111286": "4ca47d900bb0081cf47089e651c133ff15e552dd13dd3d4cfc792efab7529c67",
+        "8111290": "cef1cce03799e887188a96797f7454260d5b3eb290d160304ce6842860467e8b",
+        "8111298": "80072377d3af006328c83a2a95bd28d758fac0c6be641db2367a1a78353b65d5",
+        "8111301": "5d4c5f7ec9c0ac54fa880d2609d36b4cfb9ae4fa8cc54294f0d6378f787b6bdb",
+        "8111305": "0515683ebc5831c3cf17094663cf1e4a1f410fbf8faa312343bb82835470e013",
+        "8111310": "5321c661d4c8b6052e1c2a04c7a4cffbab71cf3081c4abf808d96eb2f7973fa1",
+        "8111314": "789b4f1b914451babac7d1ba01d1d2fe5dc60bbc72287bb847f3fb94bb207b31",
+        "8111318": "1a2316c9e4d64a7658e1f5977b64b8b948bd03ccc636d3250a2d359a29d957e5",
+        "8111323": "0e7e02006fefa2ec97322781ce171f2f1fc9bd7526a40d6a66583c951aa27748",
+        "8111328": "a42ba08d7f36a79d4468aeb02badcd28c29d6f605032036bdb1bd6bde5cc99a7",
+        "8111332": "f1f93d16b256f7e4b3ee1dd1186498ee05a50cd776d94a62248549c6874ed03d",
+        "8111336": "382b087bcc398cb647d5caa5434f63847df775787a44966a9d205004c83b3065",
+        "8111342": "c7b9f76d5e39b30198764ecab9bd284079a7cd0eeccd8777ad2ec35fa25e29e5",
+        "8111345": "a38ca4a46bad7834e669bf08dd82866fbbd2731e984809708e9f9aa703d170cd",
+        "8111350": "c947aab420c3aa2e2a20f79420b04cd7b7f8dd12031d840c353767d17d827c10",
+        "8111356": "872965cf5525d6866a97a8d7bda342ae05500e673e31173e92956cb872c1ce24",
+        "8111360": "3f6b833d4f0adbac54da18cf6cdd69716fcbf218d8f495fc638693186d6104e6",
+        "8111365": "bbbf9f28c4844ee77c2028c014d4d03c2d6599ea8ca22b14d3f398a9dd0a9e1b",
+        "8111370": "1a88a6733f633d13c4ca3919c827e6ced944227bdb7ef46c4fc614bd18abbb74",
+        "8111374": "df79c874b9ecb0ff39ebd44c14664521548e34e58b30e24ecb934061a31a5827",
+        "8111378": "1815f0ffce83ccad1d68507ec9407d086a51835283b87c4f57207b91bbf1e2d4",
+        "8111382": "80388d5a0193e89a13c2f88e98d1f0fd176578bd2c03cab09e5fe2cdf98e1898",
+        "8111387": "6d43fac747a5d9024200ae1e40a3e3cb08a29e1901216c05a18b46815ab25da3",
+        "8111391": "4afcad97397bdaf16e3fe4864aef5cb0990bbeb1c8d8af62023c6aa8af162130",
+        "8111396": "3a12190ee5f6f0fafb9beab2490244ec1ee0eb0f71b3b11ee126284741a6f717",
+        "8111399": "4dca155b8c01de8dd1f7bde2d997d53ce6d20e9cfa5a63bc0b3de2fa143c80eb",
+        "8111404": "ae2bb1d167060739d724075caa70767652007e6b5c940c276fe81779b2b03ab7",
+        "8111408": "e155bed7ead5687b3c1c6cb1ef19c3d4164667131b6945217806fca3abb53a7b",
+        "8111412": "280d12c130cb54c0bfba390d3350f5108224f75bddaa26624a3188b5fa6592af",
+        "8111416": "cab92b9d7d495a933df8379b30cfe6f6431645c040855b51fa7e44b9684755d7",
+        "8111420": "cb67cf289c5671acf7f84b8d54430e6c830b8f58c2036a90aff88f8d8106070f",
+        "8111425": "25387184790dcb2bb830e28f2407ec05b76b1b2210c3d5cf984845c2d0f79833",
+        "8111428": "5aed088cc3784789bb1e0257b5619715c00f3eb44537316d58f70ef962224e34",
+        "8111432": "68c0e494ca7e9294a9f022ade91c130a0c2af409bb4d915621b6ed69aaf39d90",
+        "8111436": "bdfb30bdcfdbba05dc74430aeac203e9896790a5c83ffb370d854b351cdda58d",
+        "8111441": "d0c35af4678a0ef00f97859bb1ee9c628ffc7d907b025fc21b226913515a0e46",
+        "8111446": "21087b18a280a6fe8f798d6554c9aafd0c4389953f6ba1e130f8a0355a86c6a8",
+        "8111451": "8694caded7c63910fae1941dcb98e1d510cea90cde88e6c6f3e63166194b8242",
+        "8111460": "0f2a89cb23535aedb0578a0dd185f669d2c7edde9d14be00aab1392720ed2e16",
+        "8111464": "e631f69dcb57baa6f7447851db52436a00db275117935c16bb67226699d7ea36",
+        "8111470": "e3952aaf61c8c4586a9aba3fced3d3a5667a788a5336d5cb3fd6cc06958aea2c",
+        "8111478": "803ae90b3120f24f4e4cff597cf1b8914af8517418a7d6c7180059b3f278e459",
+        "8111481": "42c5db72b295fd99b0109b5c921f15d313ed1053bfb5a29dad7b4b81f8d0cbfb",
+        "8111485": "aff1e1548f7ab3e9ffb7a3842b963081f5bc2171db973b508f509c48f3dba876"
+      },
+      "renderedSha256": "266d47b1bccf3602cd616a49db79b7c12722c9c66c7c4c383c9909d82e29fe6a",
+      "audits": [
+        {
+          "dungeon": "wailing-caverns",
+          "mapImageLive": "https://www.openmap.world/dungeons/279.webp",
+          "sampledSegments": [
+            {
+              "optional": false,
+              "onTexture": 1559,
+              "sampled": 1571
+            },
+            {
+              "optional": false,
+              "onTexture": 225,
+              "sampled": 230
+            }
+          ],
+          "nontransparentTransitionPoints": 0,
+          "totalTransitionPoints": 0
+        }
+      ]
+    },
+    "213": {
+      "filename": "213-forever-minimap.webp",
+      "width": 1002,
+      "height": 668,
+      "format": "WEBP",
+      "description": "Printed skull in later-version parchment art is not a Forever boss.",
+      "coordinateTransform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "gameTextureHashes": {
+        "213056": "08fa8b6ba01582d542b8eadca593d0146d89f2256e0a7cd7d312715482ddfd27",
+        "213057": "17425a0491103398c9c87b303e5964c5f855015d2fc2136d79c7a5d46234b79f",
+        "213058": "8b449a50050c4b46accd5b8c437f2cb813453260886bc50b1adfd71899acefd5",
+        "213059": "b03cf862a8fc26325ff68a11c9f6c5c64645e25efe180601ec4616436ac31e29",
+        "213060": "4395a19d183671b8fec3c48610dc033d574be76761041e2093d0d10d0148551d",
+        "213061": "9c302bd102ce351e7cab1760284930827fafadb1aff22f173a4aaddbd65a7817",
+        "213062": "b8495ed2e7b46d855ab3703e182e5f783afff6d71d83ef658dbf2853135459c5",
+        "213063": "8aa5ab4f670530de234e9d033a9339bf7ffcc3ae9d86ffa22252259c2750a3c8",
+        "213064": "8eb2ddf345f0e3a22c08aec3e6d886f11bbcf0e501c975f3c73278ac7d411108",
+        "213065": "60d568efa4bd0592d8443e5de94f2dd1691d93b80d6221d567877b1209f78270",
+        "213066": "3f768dc1e19cd6d6a56034a3727e694aec37a6eee89076ae3c4845c311e6c44e",
+        "213067": "cb7b8ab06e6ef3d99a5cc5070e8f6551b994785e1a296b0d7a4bfea1c5aee6b4",
+        "213074": "43a072c2c6756a9c5a2d864e517fb0aa902a6bc164e410608b36a422fa2a0e55"
+      },
+      "renderedSha256": "b6a3a190d6a08fb55aa267bc32b06b8eb4900a71e3c5da8f9d0672e51e19c029",
+      "audits": [
+        {
+          "dungeon": "ragefire-chasm",
+          "mapImageLive": "https://www.openmap.world/dungeons/213.webp",
+          "sampledSegments": [
+            {
+              "optional": false,
+              "onTexture": 612,
+              "sampled": 612
+            }
+          ],
+          "nontransparentTransitionPoints": 0,
+          "totalTransitionPoints": 0
+        }
+      ]
+    },
+    "280": {
+      "filename": "280-forever-minimap.webp",
+      "width": 1002,
+      "height": 668,
+      "format": "WEBP",
+      "description": "Printed Gizlock skull belongs to later-version art; in Forever Gizlock is on the inner 281 plane.",
+      "coordinateTransform": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "gameTextureHashes": {
+        "212932": "28b49f0512614aba664b4f71b3857282866f49afbde1a6fd24feaf42dd10eafa",
+        "212933": "2913edd795ab0178a6c3a9b375c4e8248cbb65f8ff73d6dbee4280a335d414b0",
+        "212934": "a175434e3771d19eace8c4b5f103690cf189a3bd645f8bceea458e17279ac0b9",
+        "212935": "81567523bd56b5572281b258d8130f4cada64fa6a407920eb148cc16e89f4823",
+        "212936": "f5f3e414e994664be71a949f3a8a374a0e846ff9629acdf2271bedc173e66758",
+        "212937": "6b1344d7217eceda9a4c637f93a74dd15880cce1f8264dedeec856224d345de6",
+        "212939": "1fc900d2bf8a384da7b90ccdd79ee679091c4d92662dc7490e1209461058219f",
+        "212940": "3de33cee13bd7ba365bacd7733ccfc6b4fae512d2c4ce78afb641153ea7318ad",
+        "212941": "d95f0c171db4b2b2b3c0844e71bf33362dab61fdac34ad22eca79e9d4d2b27a0",
+        "212942": "75612afd836b6af064c6cee3d9aca12d725c94d7caed47ec979a226df7a2ab3e",
+        "212943": "873374ae2297c183e9da05a527ad06b264b64e8a6b4999d2dc404cfa12999fc8",
+        "212944": "e0cc925a0ec24d4f391539a76984305c6b3ce693071eade1ecae2951f98ca1ad",
+        "212945": "a713732be4798e9552a0f28abc3085addffb9221258135bd9b0b70126a1be7d7",
+        "212946": "419a6b5c48192b0e248f7aa5eb66968a48c1549678a2f7a7ca57c16c390f6d8b",
+        "212947": "ed7e8223d349e273589740be229adcbc4614cb98497df635d0994133ddfd4945",
+        "212948": "46f7073ccd03fe1c4c34a945dd66c5d33b896027fb18d4e68f8fb7dc2ed208af",
+        "212949": "4c0355cf04a3d7af56119e7b521a0c4d55b5d93055912f84a6852b09ca61ff67",
+        "212950": "186ebc242ccb46d7cafdc88744980779abc978122c1cabc2d8d7d951786a5239",
+        "212951": "0bf0e62e8825dcb4b3eedae0e8088e910ba3f334fdfd981adffe0b9cda799bb1",
+        "212952": "a7ea0bde05f77e0041343a63a5d1e3381d906294bbdc0a98ce2522d80e7ea454",
+        "212953": "54f0bfa14779d785272889dc47b546956c3f483395a230c06d797e29b2a110a0",
+        "212954": "6dc9bc2a760dc0c94e44b8ab5e2d3e0012a62b62d305dba5c38c207e62b60cf0",
+        "212956": "082872f2a9f28e19e0b4b8edf3abc90121a30d139ddc76421f4b1f6561071ad9",
+        "212957": "6a481b4276ac1ea8d06a82596debd2f8eb7617ad42c40c96162659ca41bce746",
+        "212958": "0e4b7c2ca83416a7c16881957e560f4d06e00a4a72ce09137b0f5359cd6c9f10",
+        "212959": "4565aa7bbf993b9ef06e868da789359b0ad2ad1ae63ac768d4287fb3b72ac889",
+        "212960": "c6f1fc390e26063c8a544d3ca9c2f7ffa8f485286c083de2b4f496ea633c6248",
+        "212961": "acd0f17cd84944b05a33c10f2c278f2a0f9cf5b231d2721612202e7ae869872b",
+        "212962": "7001e98cb5dd68767e1d5d9e264ac1383df000ed3c3fed0035f7b66dd035e5b9",
+        "212963": "6987b3bbd34581389fb849374b1f51c06c4c4a45a483d33a04f968c56904ed75",
+        "212964": "ee9202e7bc6cd270b15e841ae774d563cf72b781da3b71028f7225268d4fbffe",
+        "212965": "d47ebdc18c2ca91852fe6d57a715000e6e0a354c30c92f8fe4d6cd0d334ce9ef",
+        "212966": "a1d11f708a49b37fca564c309c048b1bd80d4a0a01045d0b3aa7be44d50c41eb",
+        "212968": "8d5942baa338859a31ce20f745dd249a63635cbaea26dd75e9e8957a6edd190a",
+        "212969": "c091a8005f74fe224c5c36e023e46efeb05d26bf9a50515bd3d923a2bb44fe1d",
+        "212970": "a40a90d8664666d859b81c5f8cd196de4b03b76cc96aeffe7c2154bb7db95b4e",
+        "212971": "2a786429790602682556cbbb1d7ada164952bd730b07921c74ba1a613d2489a8",
+        "212972": "87ac1425c0e1ad554d6f0a2bb26c2f0c000209f442f2244db3e5d624c2ed2b78",
+        "212973": "b92e3afc63b2569aaa13ce6aaa61bbc6f0a339651ed6559282351d4d0d7b304a",
+        "212974": "82a5fe1bbc9f588da7ff7b5030124f742d6447084af1692a60c782f472002834",
+        "213026": "7de731ffeafabd1a8e4be8e52ccece12abf8c37bad33bcdff1fdae80694bba80",
+        "213027": "974baaedd89df6225f1903bba29fdbcbad439eab3c9ed26a5c423255c4e85037",
+        "213028": "55350f93098b8363a53b7884d23ae648230419218d7e519a77e8241cefc1bd29"
+      },
+      "renderedSha256": "72c64ed7e6dddb1c48b09a214d9735851c5d5c03868e719ed67440f82b45d2a1",
+      "audits": [
+        {
+          "dungeon": "maraudon-wicked",
+          "mapImageLive": "https://www.openmap.world/dungeons/280.webp",
+          "sampledSegments": [
+            {
+              "optional": false,
+              "onTexture": 442,
+              "sampled": 442
+            }
+          ],
+          "nontransparentTransitionPoints": 1,
+          "totalTransitionPoints": 1
+        },
+        {
+          "dungeon": "maraudon-foulspore",
+          "mapImageLive": "https://www.openmap.world/dungeons/280.webp",
+          "sampledSegments": [
+            {
+              "optional": false,
+              "onTexture": 658,
+              "sampled": 659
+            },
+            {
+              "optional": true,
+              "onTexture": 113,
+              "sampled": 113
+            }
+          ],
+          "nontransparentTransitionPoints": 1,
+          "totalTransitionPoints": 1
+        },
+        {
+          "dungeon": "maraudon-earth-song",
+          "mapImageLive": "https://www.openmap.world/dungeons/280.webp",
+          "sampledSegments": [
+            {
+              "optional": false,
+              "onTexture": 1238,
+              "sampled": 1239
+            }
+          ],
+          "nontransparentTransitionPoints": 1,
+          "totalTransitionPoints": 1
+        }
+      ]
+    }
+  }
+}

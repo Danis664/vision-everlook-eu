@@ -1,0 +1,546 @@
+--- /srv/ashen-realms/vision-eu/app/server.py.before
++++ /srv/ashen-realms/vision-eu/app/server.py
+@@ -3,15 +3,21 @@
+ import hashlib
+ import hmac
+ import json
++import math
++import re
+ import os
+ import secrets
+ import threading
+ import time
+ import unicodedata
++from datetime import datetime, timezone
++from email.utils import parsedate_to_datetime
+ from http import cookies
+ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+ from pathlib import Path
+-from urllib.parse import unquote, urlparse
++from urllib.error import HTTPError, URLError
++from urllib.parse import quote, unquote, urlparse
++from urllib.request import Request, urlopen
+ 
+ PORT = int(os.environ.get("VISION_PORT", "3100"))
+ DATA_DIR = Path(os.environ.get("VISION_DATA_DIR", "/data"))
+@@ -179,6 +185,511 @@
+         if item.get("expires", 0) <= now:
+             SESSIONS.pop(token, None)
+ 
++
++# Public level lookups are isolated from roster/auth persistence. All state below
++# is in memory, and no URL supplied by a player is ever requested.
++LEVEL_REFRESH_SECONDS = 900
++LEVEL_MAX_AGE_SECONDS = 24 * 3600
++LEVEL_COMPARE_BUDGET_SECONDS = 90
++LEVEL_COMPARE_BATCH_LIMIT = 60
++LEVEL_COMPARE_RESUME_SECONDS = 60
++LEVEL_COMPARE_PAUSE_SECONDS = 0.6
++LEVEL_HTTP_TIMEOUT_SECONDS = 10
++LEVEL_RESPONSE_LIMIT = 2 * 1024 * 1024
++BLIZZARD_LEVEL_ENDPOINT = "https://worldofwarcraft.blizzard.com/de-de/graphql"
++BLIZZARD_GUILD_URL = "https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/guild/vision"
++BLIZZARD_CHARACTER_BASE = "https://worldofwarcraft.blizzard.com/de-de/forever/eu/armory/character/"
++WOWHEAD_LEVEL_ENDPOINT = "https://www.wowhead.com/forever/saved-characters/lookup"
++BLIZZARD_LEVEL_HEADERS = {
++    "Accept": "application/graphql-response+json,application/json;q=0.9",
++    "Content-Type": "application/json",
++    "X-Static": "false",
++    # The website uses its Referer to select Forever instead of Retail.
++    "Referer": BLIZZARD_GUILD_URL,
++}
++BLIZZARD_LEVEL_PAYLOAD = {
++    "operationName": "GetGuildRoster",
++    "variables": {
++        "guild": {"nameSlug": "vision", "region": "eu"},
++        "showMessageOfTheDay": False,
++        "showRoles": False,
++    },
++    "extensions": {
++        "clientLibrary": {"name": "@apollo/client", "version": "4.1.7"},
++        "persistedQuery": {
++            "version": 1,
++            "sha256Hash": "5f32b85faa248d321a08645d470fb38b82be64b9abd8b5b5fd2816620546794b",
++        },
++    },
++}
++
++
++class LevelSourceError(Exception):
++    def __init__(self, reason, retry_after=None, stop_batch=False):
++        super().__init__(reason)
++        self.reason = str(reason)
++        self.retry_after = (
++            float(retry_after)
++            if isinstance(retry_after, (int, float))
++            and not isinstance(retry_after, bool)
++            and math.isfinite(retry_after)
++            and retry_after >= 0
++            else None
++        )
++        self.stop_batch = bool(stop_batch)
++
++
++def _level_iso(value):
++    if value is None or isinstance(value, bool) or not isinstance(value, (int, float)):
++        return None
++    if not math.isfinite(value):
++        return None
++    try:
++        return datetime.fromtimestamp(value, timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
++    except (ValueError, OverflowError, OSError):
++        return None
++
++
++def _level_name_text(value):
++    return " ".join(unicodedata.normalize("NFC", value).split()) if isinstance(value, str) else ""
++
++
++def level_name_key(value):
++    # Match the frontend exactly: keep notes here so a rename hides an old value.
++    return _level_name_text(value).lower()
++
++
++def _level_match_key(value):
++    # Trailing display annotations are excluded only from identity matching.
++    return level_name_key(re.sub(r"(?:\s*\([^()]*\))+\s*$", "", _level_name_text(value)))
++
++
++def _level_valid_number(value, maximum=1000):
++    return isinstance(value, int) and not isinstance(value, bool) and 1 <= value <= min(maximum, 1000)
++
++
++def _level_retry_after(value, now=None):
++    if not value:
++        return None
++    try:
++        seconds = float(value)
++        return max(0.0, seconds) if math.isfinite(seconds) else None
++    except (ValueError, TypeError):
++        try:
++            when = parsedate_to_datetime(str(value))
++            if when.tzinfo is None:
++                when = when.replace(tzinfo=timezone.utc)
++            return max(0.0, when.timestamp() - (time.time() if now is None else now))
++        except (ValueError, TypeError, OverflowError):
++            return None
++
++
++def _level_post_json(url, payload, headers):
++    # Only the two constant endpoints above call this helper.
++    request = Request(
++        url,
++        data=json.dumps(payload, separators=(",", ":")).encode("utf-8"),
++        headers=headers,
++        method="POST",
++    )
++    try:
++        with urlopen(request, timeout=LEVEL_HTTP_TIMEOUT_SECONDS) as response:
++            body = response.read(LEVEL_RESPONSE_LIMIT + 1)
++    except HTTPError as exc:
++        raise LevelSourceError(
++            "http_" + str(exc.code),
++            retry_after=_level_retry_after(exc.headers.get("Retry-After") if exc.headers else None),
++            stop_batch=True,
++        ) from exc
++    except (URLError, TimeoutError, OSError) as exc:
++        raise LevelSourceError("connection_failed", stop_batch=True) from exc
++    if len(body) > LEVEL_RESPONSE_LIMIT:
++        raise LevelSourceError("response_too_large", stop_batch=True)
++    try:
++        parsed = json.loads(body.decode("utf-8"))
++    except (ValueError, UnicodeError) as exc:
++        raise LevelSourceError("invalid_json", stop_batch=True) from exc
++    if not isinstance(parsed, dict):
++        raise LevelSourceError("invalid_response", stop_batch=True)
++    return parsed
++
++
++def fetch_blizzard_levels():
++    return _level_post_json(BLIZZARD_LEVEL_ENDPOINT, BLIZZARD_LEVEL_PAYLOAD, BLIZZARD_LEVEL_HEADERS)
++
++
++def fetch_wowhead_lookup(member):
++    return _level_post_json(
++        WOWHEAD_LEVEL_ENDPOINT,
++        {"region": "eu", "firstName": member["name"], "surname": member["surname"]},
++        {
++            "User-Agent": "VisionGuildRoster/1.0 (+https://vision-eu.de)",
++            "Origin": "https://vision-eu.de",
++            "Content-Type": "application/json",
++        },
++    )
++
++
++def parse_blizzard_guild(payload):
++    if not isinstance(payload, dict) or payload.get("errors"):
++        raise LevelSourceError("blizzard_graphql_error")
++    data = payload.get("data")
++    guild = data.get("Guild") if isinstance(data, dict) else None
++    roster = guild.get("roster") if isinstance(guild, dict) else None
++    if not isinstance(roster, list) or not roster:
++        raise LevelSourceError("missing_or_empty_guild")
++    constants = data.get("GameConstants")
++    if constants is not None and not isinstance(constants, dict):
++        raise LevelSourceError("invalid_game_constants")
++    maximum = (constants or {}).get("maxLevel")
++    if maximum is not None and not _level_valid_number(maximum):
++        raise LevelSourceError("invalid_max_level")
++    result = []
++    for row in roster:
++        member = row.get("character") if isinstance(row, dict) else None
++        if not isinstance(member, dict):
++            raise LevelSourceError("invalid_guild_member")
++        name, surname = _level_name_text(member.get("name")), _level_name_text(member.get("surname"))
++        level = member.get("level")
++        if (
++            not name or not surname
++            or not _level_valid_number(level, maximum or 1000)
++            or not isinstance(member.get("isOutdated"), bool)
++            or (member.get("region") is not None and member.get("region") != "eu")
++        ):
++            raise LevelSourceError("invalid_guild_member")
++        result.append({
++            "name": name,
++            "surname": surname,
++            "level": level,
++            "isOutdated": member["isOutdated"],
++            "_id": member.get("_id") if isinstance(member.get("_id"), str) else None,
++            "class": dict(member["class"]) if isinstance(member.get("class"), dict) else None,
++        })
++    # Duplicate full names are retained and marked ambiguous by the resolver.
++    return result
++
++
++def _level_unavailable(reason, checked_at=None):
++    result = {
++        "status": "unavailable", "level": None, "checkedAt": _level_iso(checked_at),
++        "sourceUpdatedAt": None,
++    }
++    if reason:
++        result["reason"] = reason
++    return result
++
++
++def parse_wowhead_result(payload, member, checked_at):
++    if not isinstance(payload, dict):
++        raise LevelSourceError("invalid_response", stop_batch=True)
++    status = payload.get("status")
++    if status == "throttled":
++        raise LevelSourceError("throttled", stop_batch=True)
++    if status in ("notFound", "invalid", "unavailable"):
++        return _level_unavailable("not_found" if status == "notFound" else status, checked_at)
++    if status != "found":
++        raise LevelSourceError("invalid_response", stop_batch=True)
++    character = payload.get("character")
++    armory = character.get("armory") if isinstance(character, dict) else None
++    if not isinstance(character, dict) or not isinstance(armory, dict):
++        return _level_unavailable("invalid_response", checked_at)
++    if (
++        level_name_key(character.get("name")) != level_name_key(member.get("name"))
++        or level_name_key(armory.get("surname")) != level_name_key(member.get("surname"))
++        or armory.get("region") != "eu"
++        or character.get("realm") != "@eu"
++        or not isinstance(character.get("dataEnv"), int)
++        or isinstance(character.get("dataEnv"), bool)
++        or character.get("dataEnv") != 16
++    ):
++        return _level_unavailable("identity_mismatch", checked_at)
++    expected_id = member.get("armoryId")
++    if expected_id is not None and armory.get("id") != expected_id:
++        return _level_unavailable("identity_mismatch", checked_at)
++    level = character.get("level")
++    if not _level_valid_number(level):
++        return _level_unavailable("invalid_level", checked_at)
++    source_updated = None
++    for value in (armory.get("lastModified"), character.get("timestamp")):
++        if isinstance(value, (int, float)) and not isinstance(value, bool) and value > 0:
++            source_updated = _level_iso(value)
++            if source_updated is not None:
++                break
++    return {
++        "status": "match" if level == member["level"] else "different",
++        "level": level,
++        "checkedAt": _level_iso(checked_at),
++        "sourceUpdatedAt": source_updated,
++    }
++
++
++class LevelsService:
++    """One lazy background worker, one guild cache, and a bounded comparison queue."""
++
++    def __init__(
++        self, roster_loader=load_roster, guild_fetch=None, wowhead_fetch=None,
++        clock=None, sleeper=None, monotonic=None, start_thread=None,
++    ):
++        self._roster_loader = roster_loader
++        self._guild_fetch = guild_fetch or fetch_blizzard_levels
++        self._wowhead_fetch = wowhead_fetch or fetch_wowhead_lookup
++        self._clock = clock or time.time
++        self._sleeper = sleeper or time.sleep
++        self._monotonic = monotonic or time.monotonic
++        self._start_thread = start_thread or self._launch
++        self._lock = threading.RLock()
++        self._running = False
++        self._guild_refreshing = False
++        self._guild_checked = None
++        self._guild_next = 0.0
++        self._guild_error = None
++        self._guild_failures = 0
++        self._members = {}
++        self._first_names = {}
++        self._trusted = {}
++        self._comparisons = {}
++        self._compare_next = 0.0
++        self._compare_failures = 0
++
++    @staticmethod
++    def _launch(target):
++        threading.Thread(target=target, name="vision-level-sync", daemon=True).start()
++
++    @staticmethod
++    def _backoff(failures, retry_after=None):
++        delay = min(3600, 60 * (2 ** min(max(failures - 1, 0), 6)))
++        return max(delay, retry_after or 0)
++
++    def _players(self):
++        players = self._roster_loader()
++        return players if isinstance(players, list) else []
++
++    def _targets(self, players):
++        targets = {}
++        for player in players:
++            if not isinstance(player, dict):
++                continue
++            key = _level_match_key(player.get("character"))
++            if " " not in key:
++                continue
++            matches = self._members.get(key, [])
++            if len(matches) == 1 and not matches[0]["isOutdated"]:
++                targets[key] = matches[0]
++        return targets
++
++    def _pending_comparisons(self, players):
++        targets = self._targets(players)
++        due = []
++        for key, member in targets.items():
++            cached = self._comparisons.get(key)
++            if (
++                cached is None or cached.get("_retry")
++                or cached.get("_checked", -1) < (self._guild_checked or 0)
++            ):
++                due.append((key, member))
++        due.sort(key=lambda item: self._comparisons.get(item[0], {}).get("_checked", float("-inf")))
++        return due
++
++    def snapshot(self):
++        # Read current names each time. A changed name never inherits another value.
++        players = self._players()
++        now = self._clock()
++        launch = None
++        with self._lock:
++            guild_due = now >= self._guild_next
++            comparisons_due = (
++                self._guild_checked is not None and self._guild_error is None
++                and now >= self._compare_next
++                and bool(self._pending_comparisons(players))
++            )
++            if not self._running and (guild_due or comparisons_due):
++                self._running = True
++                self._guild_refreshing = guild_due
++                launch = lambda: self._worker(guild_due)
++            status = (
++                "refreshing" if self._guild_refreshing else
++                "error" if self._guild_error else
++                "ok" if self._guild_checked is not None else "refreshing"
++            )
++            response = {
++                "status": status,
++                "checkedAt": _level_iso(self._guild_checked),
++                "nextUpdateAt": _level_iso(self._guild_next) if self._guild_next > 0 else None,
++                "refreshSeconds": LEVEL_REFRESH_SECONDS,
++                "source": "blizzard-armory",
++                "levels": {},
++            }
++            for player in players:
++                if isinstance(player, dict) and player.get("id") is not None:
++                    response["levels"][str(player["id"])] = self._entry(player, now)
++        if launch is not None:
++            try:
++                self._start_thread(launch)
++            except Exception:
++                self._guild_failed(LevelSourceError("worker_start_failed"))
++                with self._lock:
++                    self._running = False
++                    self._guild_refreshing = False
++        return response
++
++    def _entry(self, player, now):
++        name_key = level_name_key(player.get("character"))
++        key = _level_match_key(player.get("character"))
++        entry = {
++            "nameKey": name_key, "level": None, "status": "pending",
++            "character": None, "checkedAt": None, "armoryUrl": None,
++            "comparison": _level_unavailable("pending"),
++        }
++        if " " not in key:
++            ambiguous = len(self._first_names.get(key, [])) > 1
++            entry["status"] = "ambiguous" if ambiguous else "missing_name"
++            entry["comparison"] = _level_unavailable(entry["status"])
++            return entry
++        if self._guild_checked is None:
++            return entry
++        matches = self._members.get(key, [])
++        if len(matches) != 1:
++            entry["status"] = "ambiguous" if matches else "not_found"
++            entry["checkedAt"] = _level_iso(self._guild_checked)
++            entry["comparison"] = _level_unavailable(entry["status"])
++            return entry
++        member = matches[0]
++        full_name = member["name"] + " " + member["surname"]
++        entry["character"] = full_name
++        entry["armoryUrl"] = BLIZZARD_CHARACTER_BASE + quote(
++            re.sub(r"\s+", "-", level_name_key(full_name)), safe="-"
++        )
++        trusted = self._trusted.get(key)
++        if trusted is not None:
++            entry["checkedAt"] = _level_iso(trusted["checked"])
++            if now - trusted["checked"] <= LEVEL_MAX_AGE_SECONDS:
++                entry["level"] = trusted["level"]
++        stale = (
++            trusted is None or entry["level"] is None or member["isOutdated"]
++            or self._guild_error is not None
++            or now - self._guild_checked >= LEVEL_REFRESH_SECONDS
++        )
++        entry["status"] = "stale" if stale else "ok"
++        cached = self._comparisons.get(key)
++        if cached:
++            comparison = {k: v for k, v in cached.items() if not k.startswith("_")}
++            if comparison.get("level") is not None and entry["level"] is not None:
++                comparison["status"] = (
++                    "match" if comparison["level"] == entry["level"] else "different"
++                )
++            elif entry["level"] is None:
++                comparison = _level_unavailable("blizzard_unavailable")
++            entry["comparison"] = comparison
++        return entry
++
++    def _guild_failed(self, error):
++        now = self._clock()
++        with self._lock:
++            self._guild_failures += 1
++            self._guild_error = error.reason
++            self._guild_next = now + self._backoff(self._guild_failures, error.retry_after)
++            self._guild_refreshing = False
++
++    def _publish_guild(self, members):
++        now = self._clock()
++        index, first_names = {}, {}
++        for member in members:
++            key = level_name_key(member["name"] + " " + member["surname"])
++            index.setdefault(key, []).append(member)
++            first_names.setdefault(level_name_key(member["name"]), []).append(member)
++        with self._lock:
++            self._members = index
++            self._first_names = first_names
++            self._guild_checked = now
++            self._guild_next = now + LEVEL_REFRESH_SECONDS
++            self._guild_error = None
++            self._guild_failures = 0
++            self._guild_refreshing = False
++            self._trusted = {key: value for key, value in self._trusted.items() if key in index}
++            self._comparisons = {key: value for key, value in self._comparisons.items() if key in index}
++            for key, matches in index.items():
++                if len(matches) == 1 and not matches[0]["isOutdated"]:
++                    self._trusted[key] = {"level": matches[0]["level"], "checked": now}
++            # Comparison backoff survives a successful guild update.
++
++    def _worker(self, refresh_guild):
++        started = self._monotonic()
++        try:
++            if refresh_guild:
++                try:
++                    members = parse_blizzard_guild(self._guild_fetch())
++                except LevelSourceError as exc:
++                    self._guild_failed(exc)
++                    return
++                except Exception:
++                    self._guild_failed(LevelSourceError("blizzard_unavailable"))
++                    return
++                # Release the lock and make levels available before any comparison.
++                self._publish_guild(members)
++            self._compare_batch(started)
++        finally:
++            with self._lock:
++                self._running = False
++                self._guild_refreshing = False
++
++    def _compare_batch(self, started):
++        players = self._players()
++        with self._lock:
++            if self._guild_error or self._clock() < self._compare_next:
++                return
++            candidates = self._pending_comparisons(players)
++        attempts = 0
++        stopped = False
++        for key, member in candidates:
++            elapsed = self._monotonic() - started
++            if (
++                attempts >= LEVEL_COMPARE_BATCH_LIMIT
++                or elapsed + LEVEL_HTTP_TIMEOUT_SECONDS >= LEVEL_COMPARE_BUDGET_SECONDS
++            ):
++                break
++            attempts += 1
++            retry = False
++            error = None
++            try:
++                payload = self._wowhead_fetch(member)
++                checked = self._clock()
++                comparison = parse_wowhead_result(payload, member, checked)
++            except LevelSourceError as exc:
++                error = exc
++                checked = self._clock()
++                comparison = _level_unavailable(exc.reason, checked)
++                retry = True
++            except Exception:
++                error = LevelSourceError("wowhead_unavailable", stop_batch=True)
++                checked = self._clock()
++                comparison = _level_unavailable(error.reason, checked)
++                retry = True
++            with self._lock:
++                self._comparisons[key] = dict(comparison, _checked=checked, _retry=retry)
++                if error is not None:
++                    self._compare_failures += 1
++                    self._compare_next = checked + self._backoff(
++                        self._compare_failures, error.retry_after
++                    )
++                    stopped = True
++                else:
++                    self._compare_failures = 0
++            if stopped:
++                break
++            if attempts < len(candidates):
++                self._sleeper(LEVEL_COMPARE_PAUSE_SECONDS)
++        with self._lock:
++            if not stopped:
++                remaining = bool(self._pending_comparisons(players))
++                self._compare_next = (
++                    self._clock() + LEVEL_COMPARE_RESUME_SECONDS if remaining else 0.0
++                )
++
++
++LEVELS = LevelsService()
++
++
+ class Handler(BaseHTTPRequestHandler):
+     server_version = "VisionForever/1.0"
+ 
+@@ -250,6 +761,8 @@
+             return self.send_json(200, {"ok": True, "service": "vision-api"})
+         if path == "/api/roster":
+             return self.send_json(200, {"players": load_roster(), "source": "live"})
++        if path == "/api/levels":
++            return self.send_json(200, LEVELS.snapshot())
+         if path == "/api/session":
+             user = self.current_user()
+             return self.send_json(200, {"user": public_user(user) if user else None})

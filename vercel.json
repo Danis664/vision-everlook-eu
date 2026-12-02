@@ -2,7 +2,8 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "git": {
     "deploymentEnabled": {
-      "roster-guides-2026-11-11": false
+      "roster-guides-2026-11-11": false,
+      "roster-levels-2026-11-28": false
     }
   }
 }
