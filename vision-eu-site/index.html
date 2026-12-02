@@ -482,15 +482,6 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
   .rosterBreakdown.rankCards[data-packed]>.card{grid-row-end:auto}
 }
 
-/* Distribution panel must also shrink without labels crossing tracks. */
-.donutPanel{
-  min-width:0!important;
-  align-items:center!important;
-}
-.donutLegend{
-  min-width:0!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-}
 .roleStat{
   min-width:0!important;
   overflow:hidden!important;
@@ -510,12 +501,79 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
   line-height:1.3!important;
 }
 
-@media(max-width:1100px){
-  .donutPanel{align-items:flex-start!important;gap:22px!important}
+.roleDistribution{
+  position:relative;display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;
+  gap:clamp(18px,3vw,42px);min-width:0;padding:clamp(14px,2.1vw,30px);
+  border:1px solid #b68b53;border-radius:7px;
+  background:
+    radial-gradient(ellipse at 9% 45%,#4853457d,transparent 49%),
+    linear-gradient(110deg,#142c36f0,#132530ea 60%,#26292ee8),
+    var(--header-art) center 44%/cover;
+  box-shadow:inset 0 1px 0 #f7d58d55,inset 0 0 0 3px #101818a6,0 7px 18px #080f157a;
+}
+.roleDistribution::before,.roleDistribution::after{
+  content:"";position:absolute;width:26px;height:17px;pointer-events:none;border:solid #e5ba69;border-width:0;
+}
+.roleDistribution::before{top:3px;left:3px;border-width:1px 0 0 1px;border-top-left-radius:2px}
+.roleDistribution::after{right:3px;bottom:3px;border-width:0 1px 1px 0;border-bottom-right-radius:2px}
+.roleDistributionDial{
+  display:grid;place-items:center;width:clamp(164px,17vw,208px);aspect-ratio:1;padding:11px;border-radius:50%;
+  border:1px solid #cfa660;
+  background:repeating-conic-gradient(from 0deg,#edc47d 0deg 1deg,transparent 1deg 30deg),
+    radial-gradient(circle,#18262b 56%,#594b34 72%,#283437 84%);
+  box-shadow:inset 0 0 0 3px #1c2d34,0 6px 22px #080f18b0,0 0 22px #e4b45325;
+}
+.roleDistribution .donut{
+  width:100%;height:auto;aspect-ratio:1;border:1px solid #e8c28792;
+  box-shadow:0 0 0 3px #131e24,inset 0 0 9px #111f2480;
+}
+.roleDistribution .donut>div{
+  width:calc(100% - 28px);height:auto;aspect-ratio:1;
+  border:1px solid #e8c28788;background:radial-gradient(ellipse at 48% 20%,#2b4247,#112530 74%);
+  box-shadow:inset 0 0 12px #101923cc,0 0 4px #141c23a0;
+}
+.roleDistribution .donut strong{font:700 clamp(38px,4vw,55px)/.95 var(--serif);color:#ffe0a2;text-shadow:0 2px 6px #101719}
+.roleDistribution .donut small{
+  margin-top:6px;color:#d9cba9;font:750 9px/1.2 var(--sans);letter-spacing:.11em;text-transform:uppercase;
+}
+.roleDistribution .donutLegend{min-width:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.roleDistribution .roleStat{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:center;
+  gap:6px 12px;min-width:0;margin:0;padding:10px 12px;
+  border:1px solid color-mix(in srgb,var(--role) 42%,#34424a);
+  border-radius:5px;background:
+    radial-gradient(ellipse at 0% 12%,color-mix(in srgb,var(--role) 19%,transparent),transparent 80%),
+    linear-gradient(125deg,#203741,#101e2b 84%);
+  box-shadow:inset 0 1px 0 #f0dfb422,0 5px 12px #070f185c;
+}
+.roleDistribution .roleStat .role{
+  display:inline-flex;align-items:center;justify-self:start;gap:8px;
+  max-width:100%!important;padding:0;border:0;background:none;color:var(--role);font:750 13px/1.2 var(--sans);
+}
+.roleDistribution .roleStat .roleIcon{
+  display:grid;place-items:center;width:27px;height:27px;flex:none;margin:0;border-radius:5px;
+  border:1px solid color-mix(in srgb,var(--role) 62%,#26323a);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--role) 23%,#293b40),#132630);
+}
+.roleDistribution .roleStat .roleIcon svg{width:16px;height:16px}
+.roleDistribution .roleStat strong{font:700 29px/.95 var(--serif);color:#ffe1a0;font-variant-numeric:tabular-nums}
+.roleDistribution .track{
+  height:8px;margin:0;border-radius:4px;background:#0b1821;box-shadow:inset 0 0 0 1px #8395a54d;
+}
+.roleDistribution .track i{
+  background:linear-gradient(90deg,color-mix(in srgb,var(--role) 72%,#26343d),var(--role));
+  box-shadow:0 0 8px color-mix(in srgb,var(--role) 48%,transparent);
+}
+.roleDistribution .roleStat small{
+  justify-self:end;color:#d9e0dc;font:750 11px/1.25 var(--sans);font-variant-numeric:tabular-nums;white-space:nowrap!important;
 }
 @media(max-width:760px){
-  .donutPanel{flex-direction:column!important}
-  .donutLegend{width:100%!important;grid-template-columns:1fr!important}
+  .roleDistribution{grid-template-columns:minmax(0,1fr);justify-items:center;gap:17px}
+  .roleDistribution .donutLegend{width:100%}
+}
+@media(max-width:500px){
+  .roleDistribution .donutLegend{grid-template-columns:minmax(0,1fr);gap:8px}
+  .roleDistribution .roleStat{padding:9px 10px}
 }
 </style>
 <style id="vision-roadmap-guides">
@@ -3406,6 +3464,33 @@ async function movePlayer(id) {
 }
 function sidePanel(title, subtitle, body) { return `<section class="sidePanel"><header><small>${subtitle}</small><h3>${title}</h3></header><div class="sideBody">${body}</div></section>`; }
 function roleBar(role) { const count=liveCount(role),pct=Math.round(count/Math.max(1,liveCount())*100); return `<div class="roleStat" style="--role:${ROLE_COLORS[role]}"><div>${roleBadge(role)}<strong>${count}</strong></div><div class="track"><i style="width:${pct}%"></i></div><small>${pct}% des aktiven Kaders</small></div>`; }
+function roleDistribution() {
+  const total = liveCount();
+  const roles = ROLES.map(role => ({role,count:liveCount(role)}));
+  const segments = [];
+  let counted = 0;
+  for (const {role,count} of roles) {
+    if (!count) continue;
+    const start = counted / total * 100;
+    counted += count;
+    segments.push(`${ROLE_COLORS[role]} ${start}% ${counted / total * 100}%`);
+  }
+  const neutral = '#293c47';
+  segments.push(`${neutral} ${total ? counted / total * 100 : 0}% 100%`);
+  const ring = counted ? `conic-gradient(${segments.join(',')})` : neutral;
+  const legend = roles.map(({role,count}) => {
+    const share = total ? count / total * 100 : 0;
+    return `<div class="roleStat" style="--role:${ROLE_COLORS[role]}">
+      ${roleBadge(role)}<strong>${count}</strong>
+      <div class="track" aria-hidden="true"><i style="width:${share}%"></i></div>
+      <small>${Math.round(share)} %</small>
+    </div>`;
+  }).join('');
+  return `<section class="donutPanel roleDistribution" aria-label="Rollenverteilung im aktiven Kader">
+    <div class="roleDistributionDial"><div class="donut" style="background:${ring}"><div><strong>${total}</strong><small>Aktive Spieler</small></div></div></div>
+    <div class="donutLegend">${legend}</div>
+  </section>`;
+}
 function sidebar() {
   const rankSummary = RANKS.map(r=>[r,state.players.filter(p=>p.destination==='active'&&p.guildPosition===r).length]).filter(([,n])=>n);
   return `<aside class="guildSidebar"><section class="guildCard"><div class="guildIdentity"><img class="epicCrestImage" src="${LOGO}" alt="Vision Forever – Gildenwappen" width="55" height="55"><div><h3>Vision</h3><p>World of Warcraft: Forever</p></div></div><dl><div><dt>Realm / Server</dt><dd>Normal PVE</dd></div><div><dt>Aktiver Kader</dt><dd>${liveCount()}</dd></div><div><dt>Spielversion</dt><dd>Forever</dd></div></dl></section>
@@ -3513,8 +3598,6 @@ function overview() {
   const values=(isRoles?ROLES:RANKS).filter(name=>!state.query.trim()||folded(name).includes(folded(state.query.trim()))||state.players.some(p=>p[isRoles?'role':'guildPosition']===name&&folded(p.character+' '+p.real).includes(folded(state.query.trim()))));
   const key=isRoles?'role':'guildPosition';
   const counts=values.map(name=>({name,active:state.players.filter(p=>p.destination==='active'&&p[key]===name),pause:state.players.filter(p=>p.destination==='pause'&&p[key]===name)}));
-  let start=0;
-  const segments=ROLES.map(role=>{const end=start+liveCount(role)/Math.max(1,liveCount())*100;const result=`${ROLE_COLORS[role]} ${start}% ${end}%`;start=end;return result;});
   const cards=counts.map(({name,active,pause})=>{
     const players=name==='Pause'?pause:active;
     const color=isRoles?ROLE_COLORS[name]:rankColors[RANKS.indexOf(name)];
@@ -3531,7 +3614,7 @@ function overview() {
     </article>`;
   }).join('');
   return `<section class="overview"><header class="overviewHead"><a href="#roster">${icon('back')}Zurück zum Roster</a><h2>${isRoles?'Rollenübersicht':'Rängeübersicht'}</h2><p>${isRoles?'Tank, Heilung, Nahkampf und Fernkampf – der aktuelle Gildenkader.':'Besetzung und Aufgaben im Vision-Kader.'}</p></header>
-  ${isRoles?`<div class="donutPanel"><div class="donut" style="background:conic-gradient(${segments.join(',')})"><div><strong>${liveCount()}</strong><small>AKTIVE SPIELER</small></div></div><div class="donutLegend">${ROLES.map(roleBar).join('')}</div></div>`:''}
+  ${isRoles?roleDistribution():''}
   <div class="cards rosterBreakdown ${isRoles?'roleCards':'rankCards'}">${cards}</div></section>`;
 }
 function classOverview() {
