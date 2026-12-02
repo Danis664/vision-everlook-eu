@@ -1110,24 +1110,38 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 .professionSkill{color:#ffe1a0;font-weight:700;font-variant-numeric:tabular-nums}
 .professionCell .professionSkill{font-size:11px;line-height:1.15}
 .detailProfessionSource{display:block;margin-top:3px;color:#b5c8ce;font-size:11px}
+.rosterLevelHeading{
+  position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr);align-items:center;
+  gap:clamp(16px,3vw,46px);padding:clamp(14px,1.45vw,22px) clamp(14px,2.3vw,34px);
+  border:1px solid #9a743c;border-radius:6px;
+  background:linear-gradient(105deg,#213b33f5,#182a30eb 52%,#362c1edb),
+    var(--header-art) center 58%/cover;
+  box-shadow:inset 0 1px 0 #f7d58d55,inset 0 0 0 3px #101818a6,0 6px 16px #080f1570;
+  color:#ffe8b1;
+}
+.rosterLevelHeading::before,.rosterLevelHeading::after{
+  content:"";position:absolute;width:15px;height:15px;pointer-events:none;border:solid #e5ba69;border-width:0;
+}
+.rosterLevelHeading::before{top:3px;left:3px;border-width:1px 0 0 1px;border-top-left-radius:2px}
+.rosterLevelHeading::after{right:3px;bottom:3px;border-width:0 1px 1px 0;border-bottom-right-radius:2px}
+.rosterLevelHeadingTitle{display:grid;gap:4px}
+.rosterLevelKicker{font:800 10px/1.1 var(--sans);letter-spacing:.08em;color:#aac19d}
+.rosterLevelHeadingTitle h2{
+  margin:0;color:#ffe0a0;font:700 clamp(24px,2.35vw,32px)/1.08 var(--serif);
+  font-variant:small-caps;font-synthesis:small-caps;text-shadow:0 2px 6px #101719;
+}
+.rosterLevelFiltered{color:#d5d9cd;font-size:12px}
 .rosterLevelProgress{
   --level-track:#101b1c;
   --level-fill:linear-gradient(180deg,#fff1ad66,transparent 52%,#8d551244),
     linear-gradient(90deg,#ad7130,#dca852 68%,#ffe297);
-  position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;
+  display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;
   grid-template-areas:"milestone track share" ". unknown .";align-items:center;
-  column-gap:clamp(16px,2.4vw,36px);padding:clamp(12px,1.35vw,22px) clamp(14px,2.3vw,34px);
-  border:1px solid #9a743c;border-radius:6px;
-  background:radial-gradient(ellipse at 9% 0%,#6850315e,transparent 57%),
-    linear-gradient(110deg,#223d35,#172931 58%,#31291d);
-  box-shadow:inset 0 1px 0 #f7d58d55,inset 0 0 0 3px #101818a6,0 6px 16px #080f1570;
-  color:#ffe8b1;
+  min-width:0;column-gap:clamp(16px,2.4vw,36px);
 }
-.rosterLevelProgress::before,.rosterLevelProgress::after{
-  content:"";position:absolute;width:15px;height:15px;pointer-events:none;border:solid #e5ba69;border-width:0;
+@media(max-width:900px){
+  .rosterLevelHeading{grid-template-columns:minmax(0,1fr);gap:14px}
 }
-.rosterLevelProgress::before{top:3px;left:3px;border-width:1px 0 0 1px;border-top-left-radius:2px}
-.rosterLevelProgress::after{right:3px;bottom:3px;border-width:0 1px 1px 0;border-bottom-right-radius:2px}
 .rosterLevelMilestone{grid-area:milestone;display:flex;align-items:center;gap:clamp(10px,1.4vw,20px)}
 .rosterLevelEmblem{
   position:relative;display:grid;place-items:center;flex:none;width:clamp(31px,3.8vw,52px);
@@ -3093,8 +3107,12 @@ function roster() {
   <div class="filterBar" role="group" aria-label="Nach Rolle filtern">${['all',...ROLES].map(r=>`<button class="filterButton ${state.roleFilter===r?'active':''}" data-action="filter" data-role="${r}" aria-pressed="${state.roleFilter===r}">${r==='all'?'':icon({Tank:'shield',Heal:'heal',MDPS:'swords',RDPS:'target'}[r])}<span>${{all:'Alle',Tank:'Tanks',Heal:'Heals',MDPS:'Nahkampf',RDPS:'Fernkampf'}[r]}</span><b>${r==='all'?liveCount():liveCount(r)}</b></button>`).join('')}<span class="filterHelp">${state.edit?'EXCEL-MODUS · DIREKT BEARBEITEN':'Name → Armory · ⓘ → Roster-Details'}</span></div>
   <div class="statusLine"><span><i class="dot"></i>${esc(statusText())}</span>${rosterLevelStatus()}${state.error?`<span>${esc(state.error)}</span><button data-action="retry">Erneut laden</button>`:''}</div>
   <div class="workspace ${state.edit?'adminWorkspace':''}"><section class="rosterPanel" id="roster">
-    <div>
-      <header class="panelHeading"><div><span>${state.edit?'EXCEL-MODUS · DIREKT BEARBEITEN':'RAIDKADER'}</span><h2>Aktive Spieler</h2></div><b>${active.length}</b></header>
+    <header class="rosterLevelHeading">
+      <div class="rosterLevelHeadingTitle">
+        <span class="rosterLevelKicker">${state.edit?'EXCEL-MODUS · DIREKT BEARBEITEN':'RAIDKADER'}</span>
+        <h2>Aktive Spieler</h2>
+        ${active.length < liveCount()?`<span class="rosterLevelFiltered">${active.length} Treffer</span>`:''}
+      </div>
       <div class="rosterLevelProgress" data-active-level-progress>
         <div class="rosterLevelMilestone">
           <span class="rosterLevelEmblem" aria-hidden="true">${icon('swords')}</span>
@@ -3110,7 +3128,7 @@ function roster() {
         <progress max="1" value="0" aria-label="Bestätigter Level-60-Anteil"></progress>
         <span class="rosterLevelUnknown" data-level-unknown hidden></span>
       </div>
-    </div>
+    </header>
     ${legacyRosterGrid(active,false)}
     <section class="pausePanel"><button class="pauseToggle" data-action="pause" aria-expanded="${state.pause||state.edit}"><span>${icon('users')}Pause · Roster &amp; nicht Raider</span><strong>${pause.length}</strong>${icon('chevron',state.pause||state.edit?'rotated':'')}</button>${state.pause||state.edit?legacyRosterGrid(pause,true):''}</section>
   </section>${sidebar()}</div>`;
