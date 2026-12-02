@@ -1111,19 +1111,56 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 .professionCell .professionSkill{font-size:11px;line-height:1.15}
 .detailProfessionSource{display:block;margin-top:3px;color:#b5c8ce;font-size:11px}
 .rosterLevelProgress{
-  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px 12px;
-  max-width:22rem;margin-inline:3px;align-items:baseline;
-  font:500 13px/1.25 var(--sans);font-variant-numeric:tabular-nums;color:#f4dfad;
+  --level-track:#101b1c;
+  --level-fill:linear-gradient(180deg,#fff1ad66,transparent 52%,#8d551244),
+    linear-gradient(90deg,#ad7130,#dca852 68%,#ffe297);
+  position:relative;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;
+  grid-template-areas:"milestone track share" ". unknown .";align-items:center;
+  column-gap:clamp(16px,2.4vw,36px);padding:clamp(12px,1.35vw,22px) clamp(14px,2.3vw,34px);
+  border:1px solid #9a743c;border-radius:6px;
+  background:radial-gradient(ellipse at 9% 0%,#6850315e,transparent 57%),
+    linear-gradient(110deg,#223d35,#172931 58%,#31291d);
+  box-shadow:inset 0 1px 0 #f7d58d55,inset 0 0 0 3px #101818a6,0 6px 16px #080f1570;
+  color:#ffe8b1;
 }
-.rosterLevelShare{font-weight:700;color:#ffe19b}
-.rosterLevelUnknown{grid-column:1/-1;color:#d5d9cd;font-size:12px}
+.rosterLevelProgress::before,.rosterLevelProgress::after{
+  content:"";position:absolute;width:15px;height:15px;pointer-events:none;border:solid #e5ba69;border-width:0;
+}
+.rosterLevelProgress::before{top:3px;left:3px;border-width:1px 0 0 1px;border-top-left-radius:2px}
+.rosterLevelProgress::after{right:3px;bottom:3px;border-width:0 1px 1px 0;border-bottom-right-radius:2px}
+.rosterLevelMilestone{grid-area:milestone;display:flex;align-items:center;gap:clamp(10px,1.4vw,20px)}
+.rosterLevelEmblem{
+  position:relative;display:grid;place-items:center;flex:none;width:clamp(31px,3.8vw,52px);
+  aspect-ratio:1;color:#f5ca75;
+}
+.rosterLevelEmblem::before{
+  content:"";position:absolute;inset:13%;transform:rotate(45deg);border:1px solid #b68b49;border-radius:3px;
+  background:linear-gradient(145deg,#524025,#212621);box-shadow:inset 0 0 0 2px #1c2320,0 0 12px #e6b96026;
+}
+.rosterLevelEmblem svg{position:relative;width:52%;height:52%}
+.rosterLevelTotal,.rosterLevelPercent{display:grid;gap:4px}
+.rosterLevelPercent{grid-area:share;justify-items:end}
+.rosterLevelTitle,.rosterLevelMinimum{
+  font:700 11px/1.1 var(--sans);letter-spacing:.11em;text-transform:uppercase;color:#e3c88a;
+}
+.rosterLevelCount,.rosterLevelShare{
+  font:700 clamp(25px,3vw,38px)/.95 var(--serif);font-variant-numeric:tabular-nums;
+  text-shadow:0 2px 6px #101719;white-space:nowrap;
+}
+.rosterLevelShare{font-size:clamp(27px,3.25vw,42px);color:#ffd47d}
+.rosterLevelUnknown{grid-area:unknown;margin-top:7px;color:#d5d9cd;font-size:12px}
 .rosterLevelProgress progress{
-  grid-column:1/-1;display:block;appearance:none;width:100%;height:5px;overflow:hidden;
-  border:0;border-radius:4px;background:#263332;accent-color:#e4b453;
+  grid-area:track;display:block;appearance:none;width:100%;height:14px;min-width:0;
+  overflow:hidden;padding:2px;border:1px solid #ab854969;border-radius:5px;
+  background:var(--level-track);accent-color:#e4b453;box-shadow:0 0 12px #e4b45320;
 }
-.rosterLevelProgress progress::-webkit-progress-bar{background:#263332}
-.rosterLevelProgress progress::-webkit-progress-value{background:linear-gradient(90deg,#bd8534,#ffde83);border-radius:4px}
-.rosterLevelProgress progress::-moz-progress-bar{background:linear-gradient(90deg,#bd8534,#ffde83);border-radius:4px}
+.rosterLevelProgress progress::-webkit-progress-bar{background:var(--level-track)}
+.rosterLevelProgress progress::-webkit-progress-value{background:var(--level-fill);border-radius:2px}
+.rosterLevelProgress progress::-moz-progress-bar{background:var(--level-fill);border-radius:2px}
+@media(max-width:720px){
+  .rosterLevelProgress{grid-template-columns:minmax(0,1fr) max-content;grid-template-areas:"milestone share" "track track" "unknown unknown"}
+  .rosterLevelProgress progress{height:12px;margin-top:11px}
+}
 </style>
 <style id="vision-dungeon-style">
 .dungeonNavigator{
@@ -3003,8 +3040,9 @@ function updateActiveLevelProgress() {
   const share = total ? confirmed / total : 0;
   // Round down to a tenth of a percent when displaying a lower bound.
   const percent = total ? levelShareFormat.format(unknown ? Math.floor(confirmed * 1000 / total) / 1000 : share) : '—';
-  summary.querySelector('[data-level-count]').textContent = `Level 60 · ${confirmed} / ${total}`;
-  summary.querySelector('[data-level-share]').textContent = unknown ? `mind. ${percent}` : percent;
+  summary.querySelector('[data-level-count]').textContent = `${confirmed} / ${total}`;
+  summary.querySelector('[data-level-share]').textContent = percent;
+  summary.querySelector('[data-level-minimum]').hidden = unknown === 0;
   const unknownLabel = summary.querySelector('[data-level-unknown]');
   unknownLabel.textContent = `${unknown} Level unbekannt`;
   unknownLabel.hidden = unknown === 0;
@@ -3058,7 +3096,17 @@ function roster() {
     <div>
       <header class="panelHeading"><div><span>${state.edit?'EXCEL-MODUS · DIREKT BEARBEITEN':'RAIDKADER'}</span><h2>Aktive Spieler</h2></div><b>${active.length}</b></header>
       <div class="rosterLevelProgress" data-active-level-progress>
-        <span data-level-count></span><span class="rosterLevelShare" data-level-share></span>
+        <div class="rosterLevelMilestone">
+          <span class="rosterLevelEmblem" aria-hidden="true">${icon('swords')}</span>
+          <div class="rosterLevelTotal">
+            <span class="rosterLevelTitle">Level 60</span>
+            <strong class="rosterLevelCount" data-level-count></strong>
+          </div>
+        </div>
+        <div class="rosterLevelPercent">
+          <span class="rosterLevelMinimum" data-level-minimum hidden>mind.</span>
+          <strong class="rosterLevelShare" data-level-share></strong>
+        </div>
         <progress max="1" value="0" aria-label="Bestätigter Level-60-Anteil"></progress>
         <span class="rosterLevelUnknown" data-level-unknown hidden></span>
       </div>
