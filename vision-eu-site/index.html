@@ -2869,6 +2869,7 @@ function rosterDetailsButton(p,className='rosterDetailsButton'){
 const LEVEL_POLL_MS=60000;
 const levelState={status:'pending',loaded:false,failed:false,checkedAt:null,nextUpdateAt:null,refreshSeconds:900,entries:Object.create(null)};
 let levelPollingStarted=false,levelPollTimer=0,levelRequestInFlight=false,levelFailureCount=0;
+let visibleRosterRequestInFlight=false,lastVisibleRosterPoll=0;
 function levelNameKey(character){
   return String(character??'').normalize('NFC').trim().replace(/\s+/gu,' ').toLowerCase();
 }
@@ -2983,13 +2984,14 @@ function updateLevelDOM(){
 function scheduleLevelPoll(){
   clearTimeout(levelPollTimer);levelPollTimer=0;
   if(localMode||!levelPollingStarted||document.hidden)return;
-  const initialLoad=levelState.status==='refreshing'&&!levelState.checkedAt&&!levelState.failed;
-  const delay=initialLoad?5000:Math.min(300000,LEVEL_POLL_MS*Math.pow(2,Math.max(0,levelFailureCount-1)));
+  const refreshing=levelState.status==='refreshing'&&!levelState.failed;
+  const delay=refreshing?5000:Math.min(300000,LEVEL_POLL_MS*Math.pow(2,Math.max(0,levelFailureCount-1)));
   levelPollTimer=setTimeout(()=>{void refreshRosterLevels();},delay);
 }
 async function refreshRosterLevels(){
   if(localMode||!levelPollingStarted||document.hidden||levelRequestInFlight)return;
   clearTimeout(levelPollTimer);levelPollTimer=0;levelRequestInFlight=true;
+  void refreshVisibleRoster();
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),15000);
   try{
     const response=await fetch('/api/levels',{method:'GET',credentials:'same-origin',cache:'no-store',headers:{Accept:'application/json'},signal:controller.signal});
@@ -3072,8 +3074,8 @@ function newLocalId() {
   return 'local-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2);
 }
 function toast(text) { const box = document.getElementById('toast'); box.textContent = text; box.hidden = false; clearTimeout(toastTimer); toastTimer = setTimeout(() => box.hidden = true, 5000); }
-async function api(path, method = 'GET', body) {
-  const response = await fetch(`/api/${path}`, { method, credentials:'same-origin', headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined });
+async function api(path, method = 'GET', body, signal) {
+  const response = await fetch(`/api/${path}`, { method, credentials:'same-origin', headers: body ? {'Content-Type':'application/json'} : {}, body: body ? JSON.stringify(body) : undefined, signal });
   let data;
   try { data = await response.json(); } catch { throw new Error('Der Server hat keine gültige Antwort geliefert.'); }
   if (!response.ok) throw new Error(data.error || 'Die Anfrage ist fehlgeschlagen.');
@@ -3084,6 +3086,32 @@ function payload(data) {
   state.players = data.players;
   state.source = data.source || 'live';
   state.error = '';
+}
+function canRefreshVisibleRoster() {
+  return state.page === 'roster' && state.source !== null && !state.loading &&
+    !state.edit && !state.newRow && !modal.open && !document.hidden;
+}
+async function refreshVisibleRoster() {
+  const now = Date.now();
+  if (!canRefreshVisibleRoster() || visibleRosterRequestInFlight || now - lastVisibleRosterPoll < LEVEL_POLL_MS) return;
+  visibleRosterRequestInFlight = true;
+  lastVisibleRosterPoll = now;
+  const previous = state.players;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 15000);
+  try {
+    const data = await api('roster','GET',undefined,controller.signal);
+    // Let local edits and dialogs finish before applying a remote roster.
+    if (!canRefreshVisibleRoster() || state.players !== previous || !Array.isArray(data.players)) return;
+    if (JSON.stringify(data.players) === JSON.stringify(previous)) return;
+    payload(data);
+    render();
+  } catch {
+    // Keep the displayed roster and retry on a subsequent poll.
+  } finally {
+    clearTimeout(timeout);
+    visibleRosterRequestInFlight = false;
+  }
 }
 async function load() {
   if (localMode) {
