@@ -1110,26 +1110,20 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 .professionSkill{color:#ffe1a0;font-weight:700;font-variant-numeric:tabular-nums}
 .professionCell .professionSkill{font-size:11px;line-height:1.15}
 .detailProfessionSource{display:block;margin-top:3px;color:#b5c8ce;font-size:11px}
-.heroStats:has(.statLevelProgress){align-items:stretch}
-.heroStats .stat-active .statLevelProgress{
-  display:grid;gap:4px;width:100%;margin-top:5px;padding-top:5px;
-  border-top:1px solid #e8c37d40;white-space:normal;
+.rosterLevelProgress{
+  display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:6px 12px;
+  max-width:22rem;margin-inline:3px;align-items:baseline;
+  font:500 13px/1.25 var(--sans);font-variant-numeric:tabular-nums;color:#f4dfad;
 }
-.heroStats .stat-active .statLevelProgress span{margin:0;font:500 10px/1.2 var(--sans);white-space:normal}
-.heroStats .stat-active .statLevelLine{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:3px 8px}
-.heroStats .stat-active .statLevelLine span{color:#ffe19b;white-space:nowrap;font-variant-numeric:tabular-nums}
-.heroStats .stat-active .statLevelLine .statLevelShare{font-weight:700}
-.heroStats .stat-active .statLevelUnknown{color:#d5d9cd}
-.statLevelProgress progress{
-  display:block;appearance:none;width:100%;height:5px;overflow:hidden;
-  border:0;border-radius:4px;background:#0d191a;accent-color:#e4b453;
+.rosterLevelShare{font-weight:700;color:#ffe19b}
+.rosterLevelUnknown{grid-column:1/-1;color:#d5d9cd;font-size:12px}
+.rosterLevelProgress progress{
+  grid-column:1/-1;display:block;appearance:none;width:100%;height:5px;overflow:hidden;
+  border:0;border-radius:4px;background:#263332;accent-color:#e4b453;
 }
-.statLevelProgress progress::-webkit-progress-bar{background:#0d191a}
-.statLevelProgress progress::-webkit-progress-value{background:linear-gradient(90deg,#bd8534,#ffde83);border-radius:4px}
-.statLevelProgress progress::-moz-progress-bar{background:linear-gradient(90deg,#bd8534,#ffde83);border-radius:4px}
-@media(max-width:720px){
-  .heroStats .stat-active .statLevelLine{justify-content:center;column-gap:5px}
-}
+.rosterLevelProgress progress::-webkit-progress-bar{background:#263332}
+.rosterLevelProgress progress::-webkit-progress-value{background:linear-gradient(90deg,#bd8534,#ffde83);border-radius:4px}
+.rosterLevelProgress progress::-moz-progress-bar{background:linear-gradient(90deg,#bd8534,#ffde83);border-radius:4px}
 </style>
 <style id="vision-dungeon-style">
 .dungeonNavigator{
@@ -2847,9 +2841,8 @@ function updateLevelBadgeNode(node,p,character){
   node.setAttribute('aria-label',view.title);
 }
 function updateLevelDOM(){
-  if(document.hidden)return;
+  if(state.page!=='roster'||document.hidden)return;
   updateActiveLevelProgress();
-  if(state.page!=='roster')return;
   const players=new Map(state.players.map(p=>[String(p.id),p]));
   root.querySelectorAll('[data-level-id]').forEach(node=>{
     const p=players.get(node.dataset.levelId);if(!p)return;
@@ -2997,7 +2990,7 @@ async function load() {
 }
 const levelShareFormat = new Intl.NumberFormat('de-DE',{style:'percent',maximumFractionDigits:1});
 function updateActiveLevelProgress() {
-  const summary = document.querySelector('[data-active-level-progress]');
+  const summary = root.querySelector('[data-active-level-progress]');
   if (!summary) return;
   let total = 0, confirmed = 0, unknown = 0;
   for (const player of state.players) {
@@ -3015,22 +3008,14 @@ function updateActiveLevelProgress() {
   const unknownLabel = summary.querySelector('[data-level-unknown]');
   unknownLabel.textContent = `${unknown} Level unbekannt`;
   unknownLabel.hidden = unknown === 0;
-  summary.querySelector('progress').value = share;
-  const label = [`Aktive Spieler: ${total}`,`${confirmed} von ${total} auf Level 60`];
-  if (total) label.push(unknown ? `mindestens ${percent}` : percent);
-  if (unknown) label.push(unknownLabel.textContent);
-  summary.closest('button').setAttribute('aria-label',label.join(', '));
+  const bar = summary.querySelector('progress');
+  bar.value = share;
+  bar.setAttribute('aria-valuetext', unknown ? `mindestens ${percent}` : total ? percent : 'Keine aktiven Spieler');
 }
 function stats() {
   const ready = !state.loading && state.source !== null;
   const activeCount = liveCount();
-  const levelProgress = `<span class="statLevelProgress" data-active-level-progress>
-    <span class="statLevelLine"><span data-level-count></span><span class="statLevelShare" data-level-share></span></span>
-    <progress max="1" value="0" aria-hidden="true"></progress>
-    <span class="statLevelUnknown" data-level-unknown hidden></span>
-  </span>`;
-  document.getElementById('stats').innerHTML=[['active','Aktive Spieler',activeCount],['pause','Pause & Reserve',state.players.length-activeCount],['total','Mitglieder gesamt',state.players.length]].map(([key,label,count])=>`<button class="statCard stat-${key}" data-action="jump-roster" data-section="${key}" aria-label="${ready?`${label}: ${count}`:label}"${ready?'':' disabled'}><strong>${ready?count:'—'}</strong><span>${label}</span>${ready&&key==='active'?levelProgress:''}</button>`).join('');
-  updateActiveLevelProgress();
+  document.getElementById('stats').innerHTML=[['active','Aktive Spieler',activeCount],['pause','Pause & Reserve',state.players.length-activeCount],['total','Mitglieder gesamt',state.players.length]].map(([key,label,count])=>`<button class="statCard stat-${key}" data-action="jump-roster" data-section="${key}" aria-label="${ready?`${label}: ${count}`:label}"${ready?'':' disabled'}><strong>${ready?count:'—'}</strong><span>${label}</span></button>`).join('');
 }
 function render() {
   const focused = document.activeElement;
@@ -3045,6 +3030,7 @@ function render() {
   else {
     dungeonNavigator.unmount();
     root.innerHTML = state.page === 'roster' ? roster() : state.page === 'roadmap' ? roadmapPage() : state.page === 'guides' ? guidesPage() : overview();
+    if (state.page === 'roster') updateActiveLevelProgress();
   }
   if (restoreSearch) { const input = document.getElementById('search'); input?.focus(); input?.setSelectionRange(selection,selection); }
   document.getElementById('search').placeholder=state.page==='classes'?'Klasse oder Spec suchen …':state.page==='guides'?'Guide durchsuchen …':state.page==='roadmap'?'Roadmap':'Spieler suchen …';
@@ -3069,7 +3055,14 @@ function roster() {
   <div class="filterBar" role="group" aria-label="Nach Rolle filtern">${['all',...ROLES].map(r=>`<button class="filterButton ${state.roleFilter===r?'active':''}" data-action="filter" data-role="${r}" aria-pressed="${state.roleFilter===r}">${r==='all'?'':icon({Tank:'shield',Heal:'heal',MDPS:'swords',RDPS:'target'}[r])}<span>${{all:'Alle',Tank:'Tanks',Heal:'Heals',MDPS:'Nahkampf',RDPS:'Fernkampf'}[r]}</span><b>${r==='all'?liveCount():liveCount(r)}</b></button>`).join('')}<span class="filterHelp">${state.edit?'EXCEL-MODUS · DIREKT BEARBEITEN':'Name → Armory · ⓘ → Roster-Details'}</span></div>
   <div class="statusLine"><span><i class="dot"></i>${esc(statusText())}</span>${rosterLevelStatus()}${state.error?`<span>${esc(state.error)}</span><button data-action="retry">Erneut laden</button>`:''}</div>
   <div class="workspace ${state.edit?'adminWorkspace':''}"><section class="rosterPanel" id="roster">
-    <header class="panelHeading"><div><span>${state.edit?'EXCEL-MODUS · DIREKT BEARBEITEN':'RAIDKADER'}</span><h2>Aktive Spieler</h2></div><b>${active.length}</b></header>
+    <div>
+      <header class="panelHeading"><div><span>${state.edit?'EXCEL-MODUS · DIREKT BEARBEITEN':'RAIDKADER'}</span><h2>Aktive Spieler</h2></div><b>${active.length}</b></header>
+      <div class="rosterLevelProgress" data-active-level-progress>
+        <span data-level-count></span><span class="rosterLevelShare" data-level-share></span>
+        <progress max="1" value="0" aria-label="Bestätigter Level-60-Anteil"></progress>
+        <span class="rosterLevelUnknown" data-level-unknown hidden></span>
+      </div>
+    </div>
     ${legacyRosterGrid(active,false)}
     <section class="pausePanel"><button class="pauseToggle" data-action="pause" aria-expanded="${state.pause||state.edit}"><span>${icon('users')}Pause · Roster &amp; nicht Raider</span><strong>${pause.length}</strong>${icon('chevron',state.pause||state.edit?'rotated':'')}</button>${state.pause||state.edit?legacyRosterGrid(pause,true):''}</section>
   </section>${sidebar()}</div>`;
