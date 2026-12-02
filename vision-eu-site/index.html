@@ -385,34 +385,37 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 <meta name="vision-logged-in-controls" content="v1">
 <style id="vision-roles-layout-fix">
 /* The individual role and rank panels sit below the overview. */
-.rosterBreakdown{gap:18px}
+.rosterBreakdown{--breakdown-gap:18px;--breakdown-step:4px;gap:var(--breakdown-gap);align-items:start}
+.rosterBreakdown[data-packed]{grid-auto-rows:var(--breakdown-step);row-gap:0}
+.rosterBreakdown[data-packed]>.card{grid-row-end:span var(--breakdown-rows,1)}
 .rosterBreakdown .card{
-  min-height:0;padding:clamp(14px,1.7vw,23px);border:1px solid #a87c48;border-radius:7px;
+  min-height:0;padding:clamp(14px,1.7vw,23px);border:1px solid #b68b53;border-radius:7px;
   background:
-    radial-gradient(ellipse at 87% 2%,color-mix(in srgb,var(--class) 19%,transparent),transparent 62%),
-    linear-gradient(140deg,var(--card-ground),#111f28 62%,#12222a);
-  box-shadow:inset 0 1px 0 #f7d58d37,inset 0 0 0 3px #101818a6,0 6px 16px #080f1570;
+    radial-gradient(ellipse at 10% 0%,color-mix(in srgb,var(--class) 25%,var(--card-ground)),transparent 68%) top/100% 160px no-repeat,
+    linear-gradient(150deg,#14272e,#111c24 72%);
+  box-shadow:inset 0 1px 0 #f7d58d55,inset 0 0 0 3px #101818a6,0 7px 18px #080f157a;
 }
 .rosterBreakdown .card::before{
-  inset:1px;opacity:.5;background-image:linear-gradient(90deg,#0d1e26 18%,transparent 100%),var(--header-art);
-  background-position:center 42%;background-size:cover;
+  inset:1px 1px auto;height:148px;opacity:.67;
+  background-image:linear-gradient(90deg,#0e222ceb 12%,#182b3344 62%,transparent),var(--header-art);
+  background-position:center 40%;background-size:cover;mask-image:linear-gradient(#000 12%,transparent 100%);
 }
-.rosterBreakdown .cardScrim{background:linear-gradient(180deg,transparent 4%,#101c24e0 86%)}
+.rosterBreakdown .cardScrim{background:linear-gradient(180deg,transparent 30%,#101c2470)}
 .rosterBreakdown .card::after{
   inset:3px;border:0;border-image:none;
   background:
-    linear-gradient(90deg,#f3cc82,transparent) top left/25px 1px no-repeat,
-    linear-gradient(#f3cc82,transparent) top left/1px 14px no-repeat,
-    linear-gradient(270deg,#d2a35e,transparent) bottom right/25px 1px no-repeat,
-    linear-gradient(0deg,#d2a35e,transparent) bottom right/1px 14px no-repeat;
+    linear-gradient(90deg,#ffe4a0,transparent) top left/42px 1px no-repeat,
+    linear-gradient(#ffe4a0,transparent) top left/1px 22px no-repeat,
+    linear-gradient(270deg,#d9ab67,transparent) bottom right/31px 1px no-repeat,
+    linear-gradient(0deg,#d9ab67,transparent) bottom right/1px 17px no-repeat;
 }
 .rosterBreakdown .cardHeader{
   display:grid;grid-template-columns:clamp(47px,4.2vw,60px) minmax(0,1fr);
-  align-items:center;gap:clamp(11px,1.25vw,17px);min-height:0;margin:0;
+  align-items:center;gap:clamp(11px,1.25vw,17px);min-height:0;margin:0;container-type:inline-size;
 }
 .rosterBreakdown .cardHeader h3{
   margin:0;color:#ffe0a2;font:700 clamp(25px,2.4vw,36px)/1.08 var(--serif);
-  font-variant:small-caps;overflow-wrap:anywhere;
+  font-size:clamp(22px,9.5cqi,36px);font-variant:small-caps;overflow-wrap:anywhere;
 }
 .rosterBreakdown .breakdownCounts{margin:5px 0 0;color:#d4dfd9;font-size:12px;line-height:1.4}
 .rosterBreakdown .breakdownCounts strong{color:#f7d38c;font-weight:750;font-variant-numeric:tabular-nums}
@@ -425,10 +428,11 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
   clip-path:polygon(50% 0,92% 18%,92% 61%,81% 79%,50% 100%,19% 79%,8% 61%,8% 18%);
 }
 .rosterBreakdown .breakdownCrest::before{
-  inset:0;background:linear-gradient(140deg,#ffe8aa,currentColor 42%,#9a6c38 74%,#dfa866);
+  inset:0;background:linear-gradient(142deg,#fff1bc 7%,currentColor 34%,#9a6436 62%,#eac67e 88%);
 }
 .rosterBreakdown .breakdownCrest::after{
-  inset:7%;background:radial-gradient(ellipse at 50% 19%,var(--card-ground),#111f26 80%);
+  inset:7%;background:linear-gradient(120deg,#ffe6a735,transparent 42%),
+    radial-gradient(ellipse at 50% 19%,var(--card-ground),#111f26 80%);
 }
 .rosterBreakdown .breakdownCrest :is(.role,.rank,.roleIcon,.rankIcon){
   display:grid;place-items:center;margin:0;padding:0;border:0;background:none;color:inherit;
@@ -437,6 +441,7 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 .rosterBreakdown .breakdownCrest svg{width:clamp(20px,2.2vw,30px);height:auto;filter:drop-shadow(0 0 4px #f4c66455)}
 .rosterBreakdown .breakdownMembers{
   margin:13px 0 8px;padding-top:10px;border-top:1px solid #cbad6b42;
+  border-image:linear-gradient(90deg,#ecc97e9c,#ab835454 60%,transparent) 1;
   color:#e7ce99;font:750 11px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;
 }
 .rosterBreakdown .flexChips{gap:6px;min-width:0}
@@ -450,9 +455,13 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 .rosterBreakdown .playerChip:focus-visible{outline:2px solid #ffe2aa;outline-offset:2px}
 @media(max-width:1100px){
   .rosterBreakdown.roleCards{grid-template-columns:minmax(0,1fr)}
+  .rosterBreakdown.roleCards[data-packed]{grid-auto-rows:auto;row-gap:var(--breakdown-gap)}
+  .rosterBreakdown.roleCards[data-packed]>.card{grid-row-end:auto}
 }
 @media(max-width:720px){
   .rosterBreakdown.rankCards{grid-template-columns:minmax(0,1fr)}
+  .rosterBreakdown.rankCards[data-packed]{grid-auto-rows:auto;row-gap:var(--breakdown-gap)}
+  .rosterBreakdown.rankCards[data-packed]>.card{grid-row-end:auto}
 }
 
 /* Distribution panel must also shrink without labels crossing tracks. */
@@ -3048,6 +3057,26 @@ function stats() {
   const activeCount = liveCount();
   document.getElementById('stats').innerHTML=[['active','Aktive Spieler',activeCount],['pause','Pause & Reserve',state.players.length-activeCount],['total','Mitglieder gesamt',state.players.length]].map(([key,label,count])=>`<button class="statCard stat-${key}" data-action="jump-roster" data-section="${key}" aria-label="${ready?`${label}: ${count}`:label}"${ready?'':' disabled'}><strong>${ready?count:'—'}</strong><span>${label}</span></button>`).join('');
 }
+const breakdownObserver = typeof ResizeObserver === 'function' ? new ResizeObserver(entries => {
+  const grid = entries[0]?.target.parentElement;
+  if (!grid?.isConnected) return;
+  const style = getComputedStyle(grid);
+  const gap = parseFloat(style.getPropertyValue('--breakdown-gap'));
+  const step = parseFloat(style.getPropertyValue('--breakdown-step'));
+  for (const {target, borderBoxSize} of entries) {
+    const height = borderBoxSize?.[0]?.blockSize ?? target.getBoundingClientRect().height;
+    // Reserve enough grid tracks for the card plus its gap, keeping DOM order.
+    const rows = String(Math.ceil((height + gap) / step));
+    if (target.style.getPropertyValue('--breakdown-rows') !== rows) target.style.setProperty('--breakdown-rows',rows);
+  }
+  grid.dataset.packed = '';
+}) : null;
+function observeBreakdownCards() {
+  if (!breakdownObserver) return;
+  breakdownObserver.disconnect();
+  if (state.page !== 'roles' && state.page !== 'ranks') return;
+  root.querySelectorAll('.rosterBreakdown > .card').forEach(card => breakdownObserver.observe(card,{box:'border-box'}));
+}
 function render() {
   const focused = document.activeElement;
   const restoreSearch = focused?.id === 'search';
@@ -3063,6 +3092,7 @@ function render() {
     root.innerHTML = state.page === 'roster' ? roster() : state.page === 'roadmap' ? roadmapPage() : state.page === 'guides' ? guidesPage() : overview();
     if (state.page === 'roster') updateActiveLevelProgress();
   }
+  observeBreakdownCards();
   if (restoreSearch) { const input = document.getElementById('search'); input?.focus(); input?.setSelectionRange(selection,selection); }
   document.getElementById('search').placeholder=state.page==='classes'?'Klasse oder Spec suchen …':state.page==='guides'?'Guide durchsuchen …':state.page==='roadmap'?'Roadmap':'Spieler suchen …';
 }
