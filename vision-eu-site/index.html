@@ -384,104 +384,75 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 </style>
 <meta name="vision-logged-in-controls" content="v1">
 <style id="vision-roles-layout-fix">
-/* Roles overview: prevent badge/text collisions and let content grow naturally. */
-.roleCards{
-  display:grid!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:18px!important;
-  align-items:stretch!important;
+/* The individual role and rank panels sit below the overview. */
+.rosterBreakdown{gap:18px}
+.rosterBreakdown .card{
+  min-height:0;padding:clamp(14px,1.7vw,23px);border:1px solid #a87c48;border-radius:7px;
+  background:
+    radial-gradient(ellipse at 87% 2%,color-mix(in srgb,var(--class) 19%,transparent),transparent 62%),
+    linear-gradient(140deg,var(--card-ground),#111f28 62%,#12222a);
+  box-shadow:inset 0 1px 0 #f7d58d37,inset 0 0 0 3px #101818a6,0 6px 16px #080f1570;
 }
-.roleCard{
-  min-height:210px!important;
-  height:auto!important;
-  overflow:hidden!important;
-  padding-bottom:20px!important;
+.rosterBreakdown .card::before{
+  inset:1px;opacity:.5;background-image:linear-gradient(90deg,#0d1e26 18%,transparent 100%),var(--header-art);
+  background-position:center 42%;background-size:cover;
 }
-.roleCard .cardHeader{
-  display:grid!important;
-  grid-template-columns:52px minmax(0,1fr)!important;
-  align-items:start!important;
-  gap:14px!important;
-  min-height:62px!important;
-  margin-bottom:10px!important;
+.rosterBreakdown .cardScrim{background:linear-gradient(180deg,transparent 4%,#101c24e0 86%)}
+.rosterBreakdown .card::after{
+  inset:3px;border:0;border-image:none;
+  background:
+    linear-gradient(90deg,#f3cc82,transparent) top left/25px 1px no-repeat,
+    linear-gradient(#f3cc82,transparent) top left/1px 14px no-repeat,
+    linear-gradient(270deg,#d2a35e,transparent) bottom right/25px 1px no-repeat,
+    linear-gradient(0deg,#d2a35e,transparent) bottom right/1px 14px no-repeat;
 }
-.roleCard .cardHeader>div{
-  min-width:0!important;
-  padding-top:1px!important;
+.rosterBreakdown .cardHeader{
+  display:grid;grid-template-columns:clamp(47px,4.2vw,60px) minmax(0,1fr);
+  align-items:center;gap:clamp(11px,1.25vw,17px);min-height:0;margin:0;
 }
-.roleCard .cardHeader h3{
-  margin:0!important;
-  line-height:1.05!important;
-  white-space:normal!important;
+.rosterBreakdown .cardHeader h3{
+  margin:0;color:#ffe0a2;font:700 clamp(25px,2.4vw,36px)/1.08 var(--serif);
+  font-variant:small-caps;overflow-wrap:anywhere;
 }
-.roleCard .cardHeader p{
-  margin:5px 0 0!important;
-  line-height:1.35!important;
-  white-space:normal!important;
-  overflow-wrap:anywhere!important;
+.rosterBreakdown .breakdownCounts{margin:5px 0 0;color:#d4dfd9;font-size:12px;line-height:1.4}
+.rosterBreakdown .breakdownCounts strong{color:#f7d38c;font-weight:750;font-variant-numeric:tabular-nums}
+.rosterBreakdown .breakdownCrest{
+  position:relative;isolation:isolate;display:grid;place-items:center;aspect-ratio:1;
+  color:color-mix(in srgb,var(--class) 80%,#ffe8b1);filter:drop-shadow(0 1px 3px #071218);
 }
-
-/* The compact role badge in card headers is icon-only. The role name already sits beside it. */
-.roleCard .cardHeader>.role{
-  width:50px!important;
-  height:50px!important;
-  min-width:50px!important;
-  max-width:50px!important;
-  padding:0!important;
-  margin:0!important;
-  display:grid!important;
-  place-items:center!important;
-  overflow:hidden!important;
-  white-space:nowrap!important;
-  font-size:0!important;
-  line-height:0!important;
-  text-indent:0!important;
+.rosterBreakdown .breakdownCrest::before,.rosterBreakdown .breakdownCrest::after{
+  content:"";position:absolute;z-index:-1;
+  clip-path:polygon(50% 0,92% 18%,92% 61%,81% 79%,50% 100%,19% 79%,8% 61%,8% 18%);
 }
-.roleCard .cardHeader>.role .roleIcon{
-  width:100%!important;
-  height:100%!important;
-  display:grid!important;
-  place-items:center!important;
-  margin:0!important;
-  padding:0!important;
-  font-size:0!important;
-  line-height:0!important;
+.rosterBreakdown .breakdownCrest::before{
+  inset:0;background:linear-gradient(140deg,#ffe8aa,currentColor 42%,#9a6c38 74%,#dfa866);
 }
-.roleCard .cardHeader>.role svg,
-.roleCard .cardHeader>.role .roleIcon svg{
-  width:26px!important;
-  height:26px!important;
-  margin:0!important;
+.rosterBreakdown .breakdownCrest::after{
+  inset:7%;background:radial-gradient(ellipse at 50% 19%,var(--card-ground),#111f26 80%);
 }
-.roleCard .cardHeader>.role>span:not(.roleIcon),
-.roleCard .cardHeader>.role>small,
-.roleCard .cardHeader>.role>b{
-  display:none!important;
+.rosterBreakdown .breakdownCrest :is(.role,.rank,.roleIcon,.rankIcon){
+  display:grid;place-items:center;margin:0;padding:0;border:0;background:none;color:inherit;
 }
-
-.roleCard>label{
-  margin:8px 0 8px!important;
-  line-height:1.25!important;
+.rosterBreakdown .breakdownCrest :is(.roleText,.rankText){display:none}
+.rosterBreakdown .breakdownCrest svg{width:clamp(20px,2.2vw,30px);height:auto;filter:drop-shadow(0 0 4px #f4c66455)}
+.rosterBreakdown .breakdownMembers{
+  margin:13px 0 8px;padding-top:10px;border-top:1px solid #cbad6b42;
+  color:#e7ce99;font:750 11px/1.3 var(--sans);letter-spacing:.07em;text-transform:uppercase;
 }
-.roleCard>.flexChips,
-.roleCard .cardMembers .flexChips{
-  display:flex!important;
-  flex-wrap:wrap!important;
-  align-items:flex-start!important;
-  align-content:flex-start!important;
-  gap:6px!important;
-  min-width:0!important;
-  overflow:visible!important;
+.rosterBreakdown .flexChips{gap:6px;min-width:0}
+.rosterBreakdown .playerChip{
+  min-height:32px;max-width:100%;padding:5px 9px;border-color:#78998f77;border-radius:4px;
+  background:linear-gradient(#263d41,#11232c);white-space:normal;overflow-wrap:anywhere;text-align:left;
 }
-.roleCard .playerChip{
-  flex:0 0 auto!important;
-  max-width:100%!important;
-  min-height:30px!important;
-  padding:5px 9px!important;
-  line-height:1.2!important;
-  white-space:nowrap!important;
-  overflow:hidden!important;
-  text-overflow:ellipsis!important;
+.rosterBreakdown .playerChip:hover,.rosterBreakdown .playerChip:focus-visible{
+  color:#ffe8b1;border-color:#e1b870;background:#304444;
+}
+.rosterBreakdown .playerChip:focus-visible{outline:2px solid #ffe2aa;outline-offset:2px}
+@media(max-width:1100px){
+  .rosterBreakdown.roleCards{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:720px){
+  .rosterBreakdown.rankCards{grid-template-columns:minmax(0,1fr)}
 }
 
 /* Distribution panel must also shrink without labels crossing tracks. */
@@ -513,7 +484,6 @@ dialog{width:min(740px,calc(100vw - 28px));max-height:calc(100dvh - 28px);overfl
 }
 
 @media(max-width:1100px){
-  .roleCards{grid-template-columns:1fr!important}
   .donutPanel{align-items:flex-start!important;gap:22px!important}
 }
 @media(max-width:760px){
@@ -3496,9 +3466,22 @@ function overview() {
   const counts=values.map(name=>({name,active:state.players.filter(p=>p.destination==='active'&&p[key]===name),pause:state.players.filter(p=>p.destination==='pause'&&p[key]===name)}));
   let start=0;
   const segments=ROLES.map(role=>{const end=start+liveCount(role)/Math.max(1,liveCount())*100;const result=`${ROLE_COLORS[role]} ${start}% ${end}%`;start=end;return result;});
+  const cards=counts.map(({name,active,pause})=>{
+    const players=name==='Pause'?pause:active;
+    const color=isRoles?ROLE_COLORS[name]:rankColors[RANKS.indexOf(name)];
+    return `<article class="card ${isRoles?'roleCard':'rankCard'}" data-role="${esc(name)}" style="--class:${color}">
+      <span class="cardScrim" aria-hidden="true"></span>
+      <div class="cardHeader">
+        <span class="breakdownCrest" aria-hidden="true">${isRoles?roleBadge(name):rankBadge(name)}</span>
+        <div><h3>${name}</h3><p class="breakdownCounts"><strong>${active.length}</strong> aktiv · <strong>${pause.length}</strong> Pause / Reserve</p></div>
+      </div>
+      <h4 class="breakdownMembers">${name==='Pause'?'Pausierende Spieler':'Aktive Spieler'}</h4>
+      <div class="flexChips">${players.length?players.map(p=>`<button class="playerChip" data-action="player" data-id="${esc(p.id)}">${esc(p.character)}</button>`).join(''):'<span class="unoccupied">Aktuell nicht besetzt</span>'}</div>
+    </article>`;
+  }).join('');
   return `<section class="overview"><header class="overviewHead"><a href="#roster">${icon('back')}Zurück zum Roster</a><h2>${isRoles?'Rollenübersicht':'Rängeübersicht'}</h2><p>${isRoles?'Tank, Heilung, Nahkampf und Fernkampf – der aktuelle Gildenkader.':'Besetzung und Aufgaben im Vision-Kader.'}</p></header>
   ${isRoles?`<div class="donutPanel"><div class="donut" style="background:conic-gradient(${segments.join(',')})"><div><strong>${liveCount()}</strong><small>AKTIVE SPIELER</small></div></div><div class="donutLegend">${ROLES.map(roleBar).join('')}</div></div>`:''}
-  <div class="cards ${isRoles?'roleCards':'rankCards'}">${counts.map(({name,active,pause})=>`<article class="card ${isRoles?'roleCard':'rankCard'}" data-role="${esc(name)}" style="--class:${isRoles?ROLE_COLORS[name]:rankColors[RANKS.indexOf(name)]}"><span class="cardScrim" aria-hidden="true"></span><div class="cardHeader">${isRoles?roleBadge(name):rankBadge(name)}<div><h3>${name}</h3><p>${active.length} aktiv · ${pause.length} Pause / Reserve</p></div></div><label>${name==='Pause'?'Pausierende Spieler':'Aktive Spieler'}</label><div class="flexChips">${(name==='Pause'?pause:active).length?(name==='Pause'?pause:active).map(p=>`<button class="playerChip" data-action="player" data-id="${esc(p.id)}">${esc(p.character)}</button>`).join(''):'<span class="unoccupied">Aktuell nicht besetzt</span>'}</div></article>`).join('')}</div></section>`;
+  <div class="cards rosterBreakdown ${isRoles?'roleCards':'rankCards'}">${cards}</div></section>`;
 }
 function classOverview() {
   const query=folded(state.query.trim());
